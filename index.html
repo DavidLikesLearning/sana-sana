@@ -6,7 +6,7 @@
 <title>Sana Sana</title>
 <meta name="description" content="A free game about first aid, surgery and scans. For learning and fun, not medical advice.">
 <style>
-:root{--ink:#16323f;--soft:#547080;--blue:#176B91;--green:#23795a;--gold:#D6A419;--red:#c8323c;--line:#cfdfe6;--bg:#e8f2f5}
+:root{--ink:#16323f;--soft:#547080;--blue:#176B91;--green:#23795a;--gold:#D6A419;--red:#c8323c;--line:#cfdfe6;--bg:#fff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -15,7 +15,6 @@ header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 
 h1{font-size:25px;margin:0;flex:1}
 header button{background:none;border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px}
 main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;max-width:1120px;margin:18px auto;padding:0 16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
 #body{display:block;width:100%;max-height:560px}
 .region{cursor:pointer}
 .region .skin{fill:var(--skin);stroke:var(--edge);stroke-width:2}
@@ -73,6 +72,20 @@ input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:9
 .zone{fill:transparent;stroke:#fff;stroke-opacity:.3;cursor:pointer}.zone:hover,.zone:focus{fill:#D6A419;fill-opacity:.25;outline:none;stroke:#D6A419;stroke-opacity:1}
 .zone.no{fill:#c8323c;fill-opacity:.3}.dot{cursor:pointer}.dot:focus{outline:none}
 .small{font-size:15px;color:var(--soft);margin:8px 0}
+button,.region,.zone,.dot{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.big{-webkit-touch-callout:none}
+@media(max-width:760px){
+header{padding:10px 14px;gap:8px}h1{font-size:22px;flex:1 0 100%}#score{flex:1 0 100%;font-size:15px}
+header button,header a{font-size:15px;padding:7px 11px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;padding:0 12px}.rooms button{padding:9px 6px;font-size:15px}
+main{padding:0 12px;margin-top:8px;gap:8px;scroll-margin-top:6px}
+main.sub #body{height:215px}main.sub #body text,main.sub .lead{visibility:hidden}
+#monitor{padding:4px 12px;margin-bottom:10px}#ecg{height:44px}#hr{width:auto;white-space:nowrap}
+#panel:has(#tools) #msg{position:sticky;top:0;z-index:2;box-shadow:0 3px 8px #16323f33}
+.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tool{min-height:72px;font-size:14px;overflow-wrap:break-word}
+#mini{padding:10px 6px;scroll-margin-top:110px}.row .btn{flex:1 1 auto;min-height:44px}
+}
+@media(max-width:350px){.tools{grid-template-columns:1fr 1fr}}
 header a{border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px;text-decoration:none}header a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
@@ -80,7 +93,7 @@ header a{border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px;
 <header><h1>Sana Sana</h1><span id="score"></span><a href="es/index.html" lang="es" hreflang="es">Español</a><button id="topbtn">Top scores</button><button id="reset">New game</button></header>
 <nav class="rooms" aria-label="Rooms"><button data-room="aid">🚑 First aid</button><button data-room="or">🏥 Operating room</button><button data-room="rad">🩻 Radiology</button><button data-room="wom">💜 Women’s health</button></nav>
 <main>
-<section class="card" aria-label="Patient">
+<section aria-label="Patient">
 <svg id="body" viewBox="-6 -14 332 566" aria-label="Clickable body">
   <path id="hairback" class="hair"/>
   <g class="region" data-r="leg" tabindex="0" role="button" aria-label="Legs">
@@ -112,7 +125,7 @@ header a{border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px;
   <g id="mark"></g>
 </svg>
 </section>
-<section class="card">
+<section>
   <div id="monitor"><canvas id="ecg" width="600" height="56" aria-hidden="true"></canvas><div id="hr"></div></div>
   <div id="panel"></div>
 </section>
@@ -514,11 +527,14 @@ const newRun=r=>r.of===5?r:{name:r.name,of:5,miss:{},res:Object.fromEntries(Obje
 function score(){$('#score').textContent=run?`${run.name}: ${total()} of ${MAX} stars · ${helped()} of ${CASES.length} patients helped${saveNote?' · '+saveNote:''}`:''}
 function setHeart(h){heart=h;$('#hr').textContent=h?`♥ ${h} beats/min`:'No pulse!';$('#hr').style.color=h?'':'#ff8a80'}
 function leave(){if(stopMini)stopMini();stopMini=null;cur=null;$('#mark').innerHTML='';setHeart(75);$('#mouth').setAttribute('d','M137 92 Q150 101 163 92')}
-function light(){document.querySelectorAll('.region').forEach(g=>g.classList.toggle('on',g.dataset.r===region));document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===room))}
+const small=()=>innerWidth<=760;
+// Bring the patient back into view when the screen changes (on phones, skip past the header).
+const toMain=()=>{const m=$('main');if(small()||m.getBoundingClientRect().top<0)m.scrollIntoView()};
+function light(){$('main').classList.toggle('sub',!!region);document.querySelectorAll('.region').forEach(g=>g.classList.toggle('on',g.dataset.r===region));document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===room))}
 const nextFace=()=>dress(LOOKS[CASES[cast++*7%CASES.length].id]);
 function askName(){leave();nextFace();region=null;light();
   panel.innerHTML='<h2>Who is playing?</h2><p>Your top score is saved under your name.</p><form><label>Name <input id="name" maxlength="24" autocomplete="off" required></label> <button class="btn">Start</button></form><p class="small"><b>Just a game:</b> this is not medical advice or first aid training. In a real emergency, get an adult and call 911 (or your local emergency number).</p><div id="list"></div>';
-  panel.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim().replace(/\s+/g,' ');if(!n)return;run={name:n,of:5,res:{},miss:{}};store('bodyRescueRun',run);score();home()};
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim().replace(/\s+/g,' ');if(!n)return;run={name:n,of:5,res:{},miss:{}};store('bodyRescueRun',run);score();home();scrollTo(0,0)};
   $('#name').focus();loadTops().then(()=>{if($('#list'))$('#list').innerHTML=tops.length||saveNote?'<h2 style="margin-top:20px">Top scores</h2>'+topTable():''})}
 const topTable=()=>(saveNote?`<p>${esc(saveNote)}</p>`:'')+(tops.length?'<table><tr><th>Player</th><th>Top score</th><th>Patients helped</th></tr>'+tops.slice(0,10).map(t=>`<tr><td>${esc(t.name)}</td><td>${+t.stars} stars</td><td>${+t.helped} patients</td></tr>`).join('')+'</table>':'<p>No scores yet. Be the first!</p>');
 async function showTops(){leave();region=null;light();await loadTops();
@@ -532,7 +548,7 @@ function home(){if(!run)return askName();leave();region=null;nextFace();if(room!
   panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openRegion(b.dataset.g))}
 function openRegion(r){if(!run)return askName();leave();region=r;room=roomOf(r);light();score();
   panel.innerHTML=`<h2>${REGIONS[r]}</h2><p>${r==='or'?'Scrub in! Every operation has an order.':r==='rad'?'Choose the best scan, then find the problem.':r==='wom'?'Some health problems are more common in women, or can look different in them.':'Who will you help?'}</p><div class="cases">`+CASES.filter(c=>c.r===r).map(c=>{const n=run.res[c.id];return `<button class="case" data-c="${c.id}">${n===undefined?'':`<span class="stars">${stars(n)}</span>`}<b>${c.n}</b>${c.d}</button>`}).join('')+'</div><div class="row"><button class="btn alt" id="back">All areas</button></div>';
-  panel.querySelectorAll('.case').forEach(b=>b.onclick=()=>openCase(b.dataset.c));$('#back').onclick=()=>{room='aid';home()}}
+  panel.querySelectorAll('.case').forEach(b=>b.onclick=()=>openCase(b.dataset.c));$('#back').onclick=()=>{room='aid';home();scrollTo(0,0)};toMain()}
 function mark(fixed){const c=cur,m=$('#mark'),has=t=>used.includes(t),s=c.s||0;let h='';fixed=fixed||complete(c,used);
   $('#mouth').setAttribute('d',fixed||c.id==='baby'?'M137 92 Q150 101 163 92':'M137 97 Q150 88 163 97');
   if(!c.k){m.innerHTML='';return}
@@ -555,11 +571,11 @@ function openCase(id){leave();cur=CASES.find(c=>c.id===id);region=cur.r;room=roo
   strikes();panel.querySelectorAll('.tool').forEach(b=>b.onclick=()=>pick(b.dataset.t));
   $('#hint').onclick=()=>{const g=cur.steps.find(s=>s.some(x=>!used.includes(x)));strike('Hint: try "'+TOOLS[g.find(x=>!used.includes(x))][1]+'".')};
   // Wrong tries are remembered, so leaving and coming back does not erase them.
-  $('#back').onclick=()=>openRegion(region)}
+  $('#back').onclick=()=>openRegion(region);toMain()}
 function say(t,c){const m=$('#msg');m.textContent=t;m.className=c}
 function lock(on){panel.querySelectorAll('.tool').forEach(b=>b.disabled=on||used.includes(b.dataset.t));$('#hint').disabled=on}
 function strike(t){miss++;strikes();say(t,'bad');if(!(cur.id in run.res)){run.miss[cur.id]=miss;store('bodyRescueRun',run)}}
-function start(t,v){const go=()=>{$('#mini').innerHTML='';stopMini=null;apply(t,v)};if(MINI[t]){lock(true);MINI[t](go)}else go()}
+function start(t,v){const go=()=>{$('#mini').innerHTML='';stopMini=null;apply(t,v)};if(MINI[t]){lock(true);MINI[t](go);if(small()&&$('#act'))$('#mini').scrollIntoView()}else go()}
 function pick(t){const v=judge(cur,used,t);
   if(v==='used')return;
   if(v==='wrong')return strike((cur.no&&cur.no[t])||WRONG[t]);
@@ -573,8 +589,8 @@ function finish(title,extra){const c=cur;setHeart(c.hr2||(c.id==='mi'?90:75));$(
   const all=CASES.every(x=>x.id in run.res);
   panel.querySelector('.row').innerHTML='<button class="btn" id="next">'+(all?'See results':'More patients')+'</button><button class="btn alt" id="again">Practice this again</button>';
   const w=document.createElement('div');w.innerHTML=`<h2 style="margin-top:14px">${title}</h2>${extra}<p><b>The science:</b> ${c.why}</p><p class="small"><b>Source:</b> ${SRC[c.id].map(([t,b,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>, ${b}`).join('; ')}</p>`;$('#mini').after(w);
-  $('#next').onclick=()=>{if(all||!CASES.some(x=>x.r===c.r&&!(x.id in run.res))){room='aid';home()}else openRegion(c.r)};
-  $('#again').onclick=()=>openCase(c.id);$('#next').focus()}
+  $('#next').onclick=()=>{if(all||!CASES.some(x=>x.r===c.r&&!(x.id in run.res))){room='aid';home();scrollTo(0,0)}else openRegion(c.r)};
+  $('#again').onclick=()=>openCase(c.id);$('#next').focus({preventScroll:true});toMain()}
 const MINI={
  gauze(go){say('Press and hold. Do not peek!','');
   $('#mini').innerHTML='<button class="big" id="act">HOLD</button><div class="bar"><i></i></div>';
