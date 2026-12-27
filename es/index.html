@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sana Sana</title>
+<meta name="description" content="Un juego gratis de primeros auxilios, cirugía y radiología. Para aprender y divertirse, no es consejo médico.">
+<style>
+:root{--ink:#16323f;--soft:#547080;--blue:#176B91;--green:#23795a;--gold:#D6A419;--red:#c8323c;--line:#cfdfe6;--bg:#e8f2f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.region:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 22px;background:var(--ink);color:#fff}
+h1{font-size:25px;margin:0;flex:1}
+header button{background:none;border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px}
+main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;max-width:1120px;margin:18px auto;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+#body{display:block;width:100%;max-height:560px}
+.region{cursor:pointer}
+.region .skin{fill:var(--skin);stroke:var(--edge);stroke-width:2}
+.region .cloth{fill:var(--cloth);stroke:var(--seam);stroke-width:2}
+.region:hover .skin,.region.on .skin{stroke:#D6A419;stroke-width:6}
+.region:hover .cloth,.region.on .cloth{fill:#f6d98f}
+.region text{font-size:15px;font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none}
+#body{--skin:#e5b18c;--edge:#9b6546;--cloth:#8fc3d8;--seam:#2f7594;--hair:#4a3326;--lip:#7a3b32}
+.hair{fill:var(--hair);pointer-events:none}.glasses{fill:none;stroke:#16323f;stroke-width:2.5;pointer-events:none}
+.region text.end{text-anchor:end}.region text.start{text-anchor:start}
+#mark{pointer-events:none}
+@keyframes drip{from{transform:translateY(0);opacity:1}to{transform:translateY(26px);opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+.drop{animation:drip 1s infinite}.drop.b{animation-delay:.5s}.glow{animation:pulse 1.4s infinite}
+h2{font-size:22px;margin:0 0 6px}p{margin:0 0 10px}
+#monitor{display:flex;align-items:center;gap:14px;background:#0d2029;color:#7ff0b4;border-radius:10px;padding:8px 14px;margin-bottom:14px}
+#ecg{flex:1;min-width:0;height:56px}#hr{width:150px;font-weight:700;font-size:16px}
+.cases{display:grid;gap:10px}
+.case{text-align:left;background:#f5fafc;border:2px solid var(--line);border-radius:10px;padding:12px}
+.case:hover{border-color:var(--blue)}.case b{display:block}
+.stars{color:#8a6500;font-weight:700;float:right}
+#tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin-top:12px}
+.tool{background:#f5fafc;border:2px solid var(--line);border-radius:10px;padding:8px 5px;font-size:15px;line-height:1.2}
+.tool span{display:block;font-size:26px;line-height:1.3}
+.tool:hover:enabled{border-color:var(--blue)}.tool:disabled{opacity:.4;cursor:default}
+.tool.used{border-color:var(--green);background:#e3f4ec;opacity:1}
+#msg{border-radius:10px;padding:10px 14px;background:#e9f3f8;min-height:48px}
+#msg.good{background:#ddf2e7}#msg.bad{background:#fdeccb}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+#mini{text-align:center;padding:12px;border:3px dashed var(--gold);border-radius:12px;margin-top:12px}
+#mini:empty{display:none}
+.big{background:var(--red);color:#fff;border:0;border-radius:50%;width:124px;height:124px;font-weight:800;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none}
+.beat{animation:beat .545s infinite}@keyframes beat{0%{transform:scale(1.1)}60%,100%{transform:scale(1)}}
+.bar{height:16px;background:#dfe9ed;border-radius:8px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--green)}
+footer{max-width:1120px;margin:0 auto 24px;padding:0 20px;color:var(--soft);font-size:15px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#body{max-height:400px}#hr{width:110px}}
+@media(prefers-reduced-motion:reduce){.drop,.glow,.beat{animation:none}}
+.rooms{display:flex;gap:8px;flex-wrap:wrap;max-width:1120px;margin:16px auto 0;padding:0 16px}
+.rooms button{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:700}
+.rooms button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+main{margin-top:12px;align-items:start}#tools{display:block}h3{font-size:16px;margin:14px 0 0;color:var(--soft)}h3+.tools{margin-top:6px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+.hit{fill:transparent}.region:hover .hit,.region.on .hit{fill:#f6cf7a;fill-opacity:.65}
+.lobe{fill:#f0b7b0;stroke:#a65a52;stroke-width:1.5}.region:hover .lobe,.region.on .lobe{fill:#f6cf7a}
+.lead{stroke:#547080;stroke-width:1.5}
+#strikes{float:right;font-weight:800;color:var(--red);font-size:18px}
+#msg.over{background:#f9dcdc}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:9px;width:220px;max-width:100%}
+.op{width:100%;max-width:520px;touch-action:none;border-radius:10px;display:block;margin:0 auto}
+.zone{fill:transparent;stroke:#fff;stroke-opacity:.3;cursor:pointer}.zone:hover,.zone:focus{fill:#D6A419;fill-opacity:.25;outline:none;stroke:#D6A419;stroke-opacity:1}
+.zone.no{fill:#c8323c;fill-opacity:.3}.dot{cursor:pointer}.dot:focus{outline:none}
+.small{font-size:15px;color:var(--soft);margin:8px 0}
+header a{border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px;text-decoration:none}header a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Sana Sana</h1><span id="score"></span><a href="../index.html" lang="en" hreflang="en">English</a><button id="topbtn">Mejores puntajes</button><button id="reset">Juego nuevo</button></header>
+<nav class="rooms" aria-label="Salas"><button data-room="aid">🚑 Primeros auxilios</button><button data-room="or">🏥 Quirófano</button><button data-room="rad">🩻 Radiología</button></nav>
+<main>
+<section class="card" aria-label="Paciente">
+<svg id="body" viewBox="-6 -14 332 566" aria-label="Cuerpo interactivo">
+  <path id="hairback" class="hair"/>
+  <g class="region" data-r="leg" tabindex="0" role="button" aria-label="Piernas">
+    <path class="skin" d="M104 318 L99 520 Q82 530 82 540 L134 540 L147 340 L153 340 L166 540 L218 540 Q218 530 201 520 L196 318Z"/>
+    <path id="pants" class="cloth" d="M103 306 H197 L202 390 H156 L150 344 L144 390 H98Z"/><text x="150" y="332">Piernas</text></g>
+  <g class="region" data-r="arm" tabindex="0" role="button" aria-label="Brazos">
+    <path class="skin" d="M97 128 Q71 132 65 166 L42 296 Q38 322 52 324 Q64 324 68 302 L98 190Z"/>
+    <path class="skin" d="M203 128 Q229 132 235 166 L258 296 Q262 322 248 324 Q236 324 232 302 L202 190Z"/>
+    <text class="end" x="48" y="220">Brazos</text></g>
+  <g class="region" data-r="belly" tabindex="0" role="button" aria-label="Barriga">
+    <path class="cloth" d="M101 218 H199 L197 308 H103Z"/><text x="150" y="296">Barriga</text></g>
+  <g class="region" data-r="heart" tabindex="0" role="button" aria-label="Corazón">
+    <path class="skin" d="M134 100 H166 V130 H134Z"/>
+    <path class="cloth" d="M97 128 Q116 120 134 120 Q150 136 166 120 Q184 120 203 128 L199 218 H101Z"/><path d="M150 180 C126 163 140 149 150 160 C160 149 174 163 150 180Z" fill="#c8323c" opacity=".55"/><text x="150" y="210">Corazón</text></g>
+  <g class="region" data-r="head" tabindex="0" role="button" aria-label="Cabeza">
+    <ellipse class="skin" cx="150" cy="65" rx="41" ry="48"/>
+    <path id="hairfront" class="hair"/>
+    <path d="M150 66 L146 78 H152" fill="none" stroke="var(--edge)" stroke-width="2"/><text class="start" x="222" y="30">Cabeza</text></g>
+  <g class="region" data-r="eye" tabindex="0" role="button" aria-label="Ojos y oídos">
+    <ellipse class="skin" cx="107" cy="68" rx="7" ry="12"/><ellipse class="skin" cx="193" cy="68" rx="7" ry="12"/>
+    <rect class="hit" x="120" y="50" width="60" height="22" rx="10"/><g><ellipse cx="135" cy="62" rx="7.5" ry="6" fill="#fff"/><ellipse cx="165" cy="62" rx="7.5" ry="6" fill="#fff"/><circle cx="135" cy="62" r="4"/><circle cx="165" cy="62" r="4"/></g><text class="end" x="90" y="73">Ojos + oídos</text></g>
+  <g class="region" data-r="mouth" tabindex="0" role="button" aria-label="Boca y garganta">
+    <rect class="hit" x="128" y="82" width="44" height="36" rx="12"/>
+    <path id="mouth" d="M137 92 Q150 101 163 92" fill="none" stroke="var(--lip)" stroke-width="3"/><text class="start" x="220" y="108">Boca</text></g>
+  <g class="region" data-r="lung" tabindex="0" role="button" aria-label="Pulmones">
+    <path class="lobe" d="M130 138 Q108 142 106 190 Q118 196 133 186Z"/><path class="lobe" d="M170 138 Q192 142 194 190 Q182 196 167 186Z"/>
+    <path class="lead" d="M188 158 H246"/><text class="start" x="250" y="163">Pulmones</text></g>
+  <g id="glasses" class="glasses"><circle cx="135" cy="62" r="12"/><circle cx="165" cy="62" r="12"/><path d="M147 60 Q150 57 153 60 M123 60 L108 57 M177 60 L192 57"/></g>
+  <g id="mark"></g>
+</svg>
+</section>
+<section class="card">
+  <div id="monitor"><canvas id="ecg" width="600" height="56" aria-hidden="true"></canvas><div id="hr"></div></div>
+  <div id="panel"></div>
+</section>
+</main>
+<footer><b>Aviso importante:</b> Sana Sana es un juego para aprender y divertirse. Simplifica la medicina real. No es consejo médico ni un curso de primeros auxilios, y no sustituye a un médico. Nunca lo uses para diagnosticar o tratar a nadie. En una emergencia real, busca a un adulto y llama de inmediato al 911 (o al número de emergencias de tu país). Toma medicinas solo cuando te las dé un adulto de confianza.</footer>
+<script>
+const TOOLS={
+ gauze:['🧻','Gasa + presión'],bandage:['🩹','Venda o curita'],tourniquet:['🪢','Torniquete'],wash:['🚿','Lavar o enjuagar'],ice:['🧊','Compresa fría'],
+ splint:['📏','Férula'],rest:['🛋️','Reposo'],drink:['🥤','Sorbos de líquido'],milk:['🥛','Vaso de leche'],
+ anti:['💊','Antihistamínico'],pain:['🌡️','Medicina para dolor y fiebre'],antibiotic:['🦠','Antibiótico'],inhaler:['💨','Inhalador de rescate'],aspirin:['⚪','Aspirina'],
+ antacid:['🍬','Antiácido'],hydro:['🧴','Crema para la picazón'],oint:['🫙','Pomada antibiótica'],epi:['💉','Autoinyector de epinefrina'],sugar:['🧃','Jugo (azúcar rápida)'],insulin:['🩸','Insulina'],
+ call:['📞','Llamar al 911'],cpr:['🫀','RCP'],aed:['⚡','Desfibrilador (DEA)'],thrust:['🤜','Golpes en la espalda + compresiones'],doctor:['🩺','Ir al médico o dentista'],
+ align:['🧩','Alinear el hueso'],camera:['📹','Cámara diminuta'],clean:['🧼','Limpiar la piel'],clip:['🗜️','Sellar con clips'],lab:['🔬','Enviar al laboratorio'],numb:['💉','Anestesia local'],
+ pace:['🔋','Marcapasos + cable'],plate:['🔩','Placa + tornillos'],remove:['🥢','Sujetar y sacar'],scalpel:['🔪','Bisturí'],sleep:['😴','Anestesia general'],
+ suture:['🧵','Sutura (puntos)'],timeout:['✅','Pausa quirúrgica'],xcheck:['🩻','Control con rayos X'],
+ xray:['🩻','Rayos X'],ultra:['🔊','Ultrasonido'],ct:['🍩','Tomografía (TC)'],mri:['🧲','Resonancia magnética'],find:['🔎','Encontrar el problema']};
+// Which tools are on the tray in each room. Surgery is alphabetical so it does not give away the order.
+const TRAYS={
+ aid:[['Primeros auxilios','gauze bandage tourniquet wash ice splint rest drink milk'],['Medicinas','anti pain antibiotic inhaler aspirin antacid hydro oint epi sugar insulin'],['Emergencias y ayuda médica','call cpr aed thrust doctor']],
+ or:[['Herramientas de cirugía','align sleep numb scalpel camera xcheck lab clean pace timeout plate clip remove suture']],
+ rad:[['¿Qué estudio es mejor?','xray ultra ct mri']]};
+const WRONG={
+ gauze:'La gasa absorbe la sangre y ayuda a que coagule. No es lo que se necesita ahora.',
+ bandage:'Una venda cubre o sostiene una lesión. No es lo que se necesita ahora.',
+ tourniquet:'Un torniquete corta el flujo de sangre. Solo es para sangrados de un brazo o una pierna que ponen en peligro la vida.',
+ wash:'Lavar quita los gérmenes de las heridas pequeñas. No es lo que se necesita ahora.',
+ ice:'El frío ayuda con la hinchazón y la picazón. No es lo que se necesita ahora.',
+ anti:'Los antihistamínicos bloquean la histamina, la sustancia que causa la picazón de las alergias. No es lo que se necesita ahora.',
+ epi:'La epinefrina es para reacciones alérgicas graves. Eso no es lo que pasa aquí.',
+ splint:'Una férula mantiene quieto un hueso que podría estar roto. No es lo que se necesita ahora.',
+ cpr:'La RCP es para alguien que no responde y no respira con normalidad.',
+ aed:'El desfibrilador es para alguien que no responde y no respira con normalidad.',
+ call:'El 911 es para emergencias. Este caso se puede atender de otra manera.',
+ doctor:'Hay que hacer otra cosa primero, o este caso se puede tratar en casa.',
+ rest:'Descansar está bien, pero no es el siguiente paso.',
+ drink:'Beber no es el siguiente paso.',
+ milk:'La leche es buenísima para los huesos, pero no arregla esto.',
+ pain:'Esta medicina puede aliviar dolores y fiebre. No es lo que se necesita ahora.',
+ antibiotic:'Los antibióticos solo combaten bacterias, y un médico decide cuándo usarlos.',
+ inhaler:'El inhalador de rescate abre las vías respiratorias en el asma. No es lo que se necesita ahora.',
+ aspirin:'La aspirina hace que la sangre coagule menos. No es correcta aquí, y no es para niños a menos que lo indique un médico.',
+ antacid:'Los antiácidos neutralizan el ácido del estómago. No es lo que se necesita ahora.',
+ hydro:'Esta crema calma la piel inflamada y con picazón. No es lo que se necesita ahora.',
+ oint:'Esta pomada ayuda a mantener los gérmenes fuera de raspones pequeños. No es lo que se necesita ahora.',
+ sugar:'El azúcar rápida ayuda cuando el azúcar en la sangre está baja. Ese no es el problema aquí.',
+ insulin:'La insulina baja el azúcar en la sangre. Aquí sería peligrosa.',
+ thrust:'Los golpes en la espalda y las compresiones son para alguien que se está atragantando.',
+ sleep:'No es el momento para esto.',numb:'No es el momento para esto.',clean:'No es el momento de limpiar la piel.',
+ timeout:'La pausa se hace en un momento exacto: con el paciente listo, justo antes del primer corte.',
+ scalpel:'¡Alto! ¿El paciente está listo, limpio y verificado? ¿Ya hiciste el corte?',
+ camera:'La cámara no es lo que necesitas en este paso.',clip:'No hay nada que sellar en este paso.',remove:'No hay nada que sacar en este paso.',
+ align:'No hay ningún hueso que alinear en este paso.',plate:'Una placa de metal no es lo que necesitas en este paso.',xcheck:'No hace falta un control con rayos X en este paso.',
+ pace:'Un marcapasos no es lo que necesitas en este paso.',lab:'Todavía no hay nada que enviar al laboratorio, o este paciente no lo necesita.',suture:'Todavía no es hora de cerrar.',
+ xray:'Otro estudio es mejor opción.',ultra:'Otro estudio es mejor opción.',ct:'Otro estudio es mejor opción.',mri:'Otro estudio es mejor opción.'};
+// steps: each inner list is a group; tools in a group can be used in any order.
+const CASES=[
+ {id:'nose',r:'head',n:'Sangrado de nariz',d:'Le gotea sangre de un lado de la nariz después de un pelotazo.',k:'blood',x:147,y:80,hr:95,steps:[['rest'],['gauze']],
+  say:{rest:'Sentarse e inclinarse hacia adelante evita que la sangre baje por la garganta.',gauze:'Apretaste la parte blanda de la nariz y la sangre coaguló.'},
+  why:'Los vasos sanguíneos pequeños de la nariz se rompen con facilidad. En la vida real, aprieta de 10 a 15 minutos sin soltar para mirar. ¡Inclínate hacia adelante, no hacia atrás! Si dura más de 30 minutos, ve a urgencias.'},
+ {id:'conc',r:'head',n:'Golpe en la cabeza jugando fútbol',d:'Tiene dolor de cabeza y mareo, y olvidó el marcador.',k:'swell',x:172,y:40,hr:85,steps:[['rest'],['doctor']],
+  say:{rest:'Dejó de jugar de inmediato. Un segundo golpe podría ser peligroso.',doctor:'El médico hizo una revisión y un plan para volver a jugar sin peligro.'},
+  why:'Una conmoción cerebral ocurre cuando el cerebro se sacude dentro del cráneo. No se ve desde afuera, así que estos síntomas siempre necesitan a un adulto y a un médico. Llama al 911 si el dolor de cabeza sigue empeorando, vomita varias veces, tiene una convulsión, está muy confundido o cuesta despertarlo.'},
+ {id:'ana',r:'head',n:'Reacción alérgica grave',d:'Después de comer un cacahuate (maní), se le hinchan los labios y le cuesta respirar.',k:'swell',x:150,y:94,hr:135,steps:[['epi'],['call'],['rest']],
+  say:{epi:'La epinefrina abre las vías respiratorias y sube la presión arterial en minutos.',call:'La ayuda viene en camino. Los síntomas pueden volver, así que aún necesita ir al hospital.',rest:'Se acuesta con las piernas en alto, o se sienta si así respira mejor. ¡Nada de pararse ni caminar!'},
+  no:{anti:'¡Demasiado lento! Los antihistamínicos alivian la picazón, pero no abren una vía respiratoria que se cierra. ¿Qué funciona en minutos?',call:'Bien pensado, pero el autoinyector está aquí mismo. Úsalo primero y llama enseguida.'},
+  why:'Esto es anafilaxia: el sistema inmunitario reacciona de forma exagerada en todo el cuerpo. La epinefrina va primero, y siempre después hace falta atención de emergencia. Si no mejora en unos 5 minutos, puede hacer falta un segundo autoinyector.'},
+ {id:'arrest',r:'heart',n:'Se desplomó y no respira',d:'No despierta y no respira. El monitor muestra un ritmo caótico.',k:'heart',x:150,y:166,hr:0,steps:[['call'],['cpr'],['aed']],
+  say:{call:'La ayuda viene en camino y alguien corre a buscar el desfibrilador.',cpr:'Tus compresiones llevaron sangre al cerebro mientras el corazón no podía.',aed:'¡La descarga detuvo el caos y el corazón recuperó su ritmo!'},
+  no:{cpr:'La RCP es correcta, pero primero pide ayuda al 911.',aed:'¡Lo vas a necesitar! Pero primero llama y luego empieza la RCP mientras llega el desfibrilador.'},
+  why:'Esto es un paro cardíaco: el corazón tiembla y deja de bombear. La RCP bombea por él, y un desfibrilador puede restablecer el ritmo. En la vida real se sigue con la RCP hasta que llega la ayuda o la persona despierta.'},
+ {id:'mi',r:'heart',n:'Infarto (ataque al corazón)',d:'Una persona mayor está despierta, con una fuerte presión en el pecho y dolor en el brazo izquierdo.',k:'heart',x:150,y:166,hr:110,steps:[['call'],['aspirin','rest']],
+  say:{call:'La ambulancia viene en camino. Cada minuto cuenta para el músculo del corazón.',aspirin:'No tiene alergia a la aspirina, así que masticó una. Evita que el coágulo crezca.',rest:'Sentarse con calma hace que el corazón no tenga que trabajar tanto.'},
+  no:{cpr:'Está despierta y respira, así que su corazón sigue bombeando. ¡Nada de RCP!',rest:'Descansar ayuda, pero primero pide ayuda. Cada minuto cuenta.',aspirin:'Buena idea, pero primero pide ayuda.',antacid:'¡No supongas que es acidez! La presión fuerte y el dolor de brazo son señales de alerta.',doctor:'Una cita en el consultorio es demasiado lenta. ¡Es una emergencia!'},
+  why:'En un infarto, una arteria tapada deja al músculo del corazón sin oxígeno. No es lo mismo que un paro cardíaco, cuando el corazón deja de bombear, pero puede causarlo. Aquí la aspirina es solo para adultos, y solo si no tienen alergia y ningún médico les ha dicho que la eviten. Si hay dudas, espera a la ambulancia.'},
+ {id:'race',r:'heart',n:'Corazón acelerado tras correr',d:'Acaba de correr una carrera. Su corazón va rápido, pero se siente bien.',k:'heart',x:150,y:166,hr:150,steps:[['rest','drink']],
+  say:{rest:'En reposo los músculos necesitan menos oxígeno, así que el corazón baja el ritmo.',drink:'El agua repone lo que se perdió con el sudor.'},
+  why:'Caso con trampa: ¡esto es sano! El corazón se acelera para llevar oxígeno a los músculos que trabajan. Pero el dolor de pecho o los desmayos durante el ejercicio no son normales y necesitan ayuda médica.'},
+ {id:'bee',r:'arm',n:'Picadura de abeja',d:'Tiene una roncha roja que pica. Respira con normalidad.',k:'swell',x:58,y:235,hr:90,steps:[['wash'],['ice','anti']],
+  say:{wash:'El aguijón ya salió y la piel está limpia.',ice:'El frío estrecha los vasos sanguíneos, así que hay menos hinchazón.',anti:'El antihistamínico bloquea la histamina, así que hay menos picazón.'},
+  no:{epi:'La reacción está en un solo lugar y respira bien, así que no hace falta epinefrina.'},
+  why:'El veneno hace que el cuerpo libere histamina, que causa enrojecimiento, hinchazón y picazón. Eso es la inflamación. En la piel más oscura, lo rojo puede verse morado o café. En la vida real, raspa el aguijón para sacarlo rápido, porque sigue soltando veneno. Si le cuesta respirar, se le hincha la cara o la lengua, o se desmaya, hace falta epinefrina y llamar al 911.'},
+ {id:'cut',r:'arm',n:'Corte profundo',d:'Un vaso roto le dejó un corte profundo en el antebrazo. Sangra sin parar.',k:'blood',x:240,y:240,hr:105,steps:[['gauze'],['bandage'],['doctor']],
+  say:{gauze:'La presión constante dio tiempo a las plaquetas para formar un coágulo.',bandage:'La venda mantiene la gasa en su lugar.',doctor:'El médico limpió el corte y lo cerró con puntos.'},
+  no:{wash:'Primero detén el sangrado. Un médico limpiará este corte profundo.',doctor:'¡Sí, pronto! Pero primero detén el sangrado.'},
+  why:'Las plaquetas son pedacitos de células que tapan la fuga, y una proteína llamada fibrina forma una red que sostiene el tapón.'},
+ {id:'wrist',r:'arm',n:'Posible muñeca rota',d:'Se cayó de la patineta. La muñeca está hinchada y le duele al moverla.',k:'swell',x:246,y:290,hr:105,steps:[['splint','ice'],['doctor']],
+  opt:{pain:'Buen extra para el dolor.'},
+  say:{splint:'Mantenerla quieta protege los nervios y vasos sanguíneos cercanos.',ice:'El frío alivia la hinchazón y el dolor.',doctor:'Los rayos X mostraron una fisura, así que le pusieron un yeso.'},
+  no:{doctor:'Sí, pero primero protege la muñeca para el viaje.'},
+  why:'El hueso es tejido vivo. Las células construyen un puente blando sobre la fractura y luego lo convierten en hueso duro en varias semanas.'},
+ {id:'hives',r:'belly',n:'Ronchas con picazón',d:'Le salieron ronchas después de probar una crema nueva. Respira con normalidad.',k:'swell',x:135,y:252,hr:85,steps:[['wash'],['anti','ice']],
+  say:{wash:'Ya no queda la crema que causó la reacción.',anti:'La histamina está bloqueada y las ronchas están desapareciendo.',ice:'La sensación fresca calma la picazón.'},
+  no:{epi:'Solo está afectada la piel y respira bien. ¡Si empieza a costarle respirar, eso cambia!',anti:'Buena idea, pero primero quita lo que lo está causando.',ice:'Buena idea, pero primero quita lo que lo está causando.'},
+  why:'La histamina hace que los vasos sanguíneos pequeños dejen salir líquido hacia la piel, y así se levantan las ronchas. Los antihistamínicos bloquean esa señal.'},
+ {id:'bug',r:'belly',n:'Malestar estomacal',d:'Vomitó dos veces y siente cansancio y sed.',k:'swell',x:150,y:258,hr:95,steps:[['drink','rest']],
+  say:{drink:'Los sorbos pequeños de suero oral reponen el agua y las sales.',rest:'El reposo deja más energía para el sistema inmunitario.'},no:{antibiotic:'La mayoría de estas infecciones son por virus, y los antibióticos no funcionan contra los virus.',pain:'Podría irritar más el estómago. ¿Qué perdió al vomitar?'},
+  why:'La mayoría de las infecciones del estómago son virus que el sistema inmunitario elimina solo. El mayor peligro es la deshidratación, así que los sorbos pequeños importan.'},
+ {id:'app',r:'belly',n:'Dolor fuerte, abajo a la derecha',d:'El dolor empezó cerca del ombligo, se movió hacia abajo a la derecha y sigue empeorando. Tiene fiebre.',k:'swell',x:125,y:274,hr:110,steps:[['doctor']],
+  say:{doctor:'En urgencias, un estudio mostró el apéndice inflamado. ¡Ve al Quirófano para ayudar a sacarlo!'},
+  no:{antacid:'Esto no es acidez. Un dolor que se mueve y empeora, con fiebre, necesita un examen de verdad.',antibiotic:'Quizás después. Primero necesita un examen para encontrar la causa.',drink:'Ahora no. Puede que necesite el estómago vacío para una cirugía.',call:'Sí necesita ir a urgencias hoy. Elige la herramienta que consigue que lo examinen.'},
+  why:'Esto es apendicitis. El apéndice es una bolsita en el intestino grueso. Si se hincha y revienta, la infección puede extenderse, así que por lo general se extrae, aunque algunos casos se tratan con antibióticos. Se puede vivir bien sin él.'},
+ {id:'knee',r:'leg',n:'Rodilla raspada',d:'Se resbaló en la grava. El raspón está sucio y sangra un poquito.',k:'blood',x:122,y:420,hr:85,steps:[['wash'],['bandage']],
+  say:{wash:'Ya no hay tierra ni muchos de los gérmenes.',bandage:'Limpia y cubierta, la piel nueva puede crecer.'},opt:{oint:'¡Buen extra cuando el raspón ya está limpio! Una capa fina lo mantiene húmedo.'},
+  no:{bandage:'¡Espera! Eso dejaría la tierra atrapada adentro.',gauze:'Casi no sangra. El mayor problema es la tierra.'},
+  why:'La piel es tu muralla contra los gérmenes. Un raspón abre la muralla, así que límpialo antes de cubrirlo.'},
+ {id:'ankle',r:'leg',n:'Esguince de tobillo',d:'Se lo torció jugando básquetbol. Está hinchado, pero todavía puede caminar.',k:'swell',x:192,y:512,hr:90,steps:[['rest','ice','bandage']],
+  opt:{pain:'Buen extra para el dolor.'},
+  say:{rest:'Descansar con el pie en alto ayuda a drenar el líquido de más.',ice:'El frío alivia el dolor y la hinchazón.',bandage:'Un vendaje firme sostiene la articulación y limita la hinchazón.'},
+  why:'Un esguince es un ligamento estirado o roto, el tejido que une un hueso con otro. El reposo, el hielo, el vendaje y elevar el pie pueden aliviar las molestias, pero moverlo con suavidad poco después ayuda a que sane. Si no pudiera dar cuatro pasos, necesitaría un médico y quizás rayos X.'},
+ {id:'thigh',r:'leg',n:'Sangrado grave en la pierna',d:'Tras un choque en bicicleta, le sale mucha sangre de la pierna y no para.',k:'blood',x:182,y:425,hr:130,steps:[['call','gauze'],['tourniquet']],
+  say:{call:'La ambulancia viene en camino.',gauze:'Presionaste fuerte, pero la sangre sigue empapando la gasa.',tourniquet:'Apretado por encima de la herida, detuvo el sangrado.'},
+  no:{bandage:'Una venda no es suficiente para tanta sangre.',tourniquet:'¡Quizás lo necesites! Primero pide ayuda y presiona fuerte la herida.',doctor:'Esto no puede esperar a una consulta. ¡Es una emergencia!'},
+  why:'Perder demasiada sangre significa que los órganos no reciben suficiente oxígeno. El torniquete va por encima de la herida, nunca sobre una articulación, y se queda puesto hasta que lo quiten profesionales médicos.'},
+ {id:'flu',r:'head',n:'Gripe con fiebre',d:'Alguien de 12 años tiene fiebre, dolor de cuerpo y escalofríos, y se siente fatal.',k:'swell',x:150,y:42,hr:105,steps:[['pain','drink','rest']],
+  say:{pain:'La fiebre y los dolores están bajando. Un adulto revisó la etiqueta para dar la dosis correcta.',drink:'La fiebre gasta más agua, así que los líquidos importan.',rest:'Dormir ayuda al sistema inmunitario a hacer su trabajo.'},
+  no:{aspirin:'¡Nunca para niños o adolescentes con un virus! La aspirina se relaciona con una enfermedad rara y peligrosa llamada síndrome de Reye.',antibiotic:'La gripe es un virus. Los antibióticos solo funcionan contra bacterias.'},
+  why:'La fiebre es tu cuerpo subiendo la temperatura para combatir gérmenes. La medicina para la fiebre no cura la gripe, solo te ayuda a sentirte mejor mientras trabaja tu sistema inmunitario.'},
+ {id:'splash',r:'eye',n:'Limpiador en el ojo',d:'Le cayó limpiador en aerosol en un ojo. Le arde y le llora.',k:'swell',s:7,x:165,y:62,hr:100,steps:[['wash'],['doctor']],
+  say:{wash:'Mucha agua tibia y suave se llevó el químico.',doctor:'El médico revisó la parte transparente del frente del ojo para ver si había daño.'},
+  no:{doctor:'Sí, ¡pero primero enjuaga! Cada segundo que el químico sigue adentro puede hacer daño.',ice:'El frío no quita el químico.'},
+  why:'Los químicos pueden quemar la córnea, la ventana transparente del frente del ojo. En la vida real, enjuaga al menos 20 minutos y pide a un adulto que llame al centro de control de envenenamiento (1-800-222-1222 en EE. UU.).'},
+ {id:'pollen',r:'eye',n:'Ojos con picazón en primavera',d:'Cada primavera le pican y le lloran los dos ojos, y estornuda mucho.',k:'swell',s:7,x:135,y:62,hr:75,steps:[['anti','ice']],
+  say:{anti:'La histamina está bloqueada, así que hay menos picazón y estornudos.',ice:'Un paño fresco calma los ojos hinchados.'},opt:{wash:'¡Buen extra! Enjuagar la cara quita el polen.'},
+  no:{antibiotic:'Aquí no hay infección. Pasa cada primavera, así que ¿qué podría causarlo?'},
+  why:'En la alergia al polen, el sistema inmunitario trata el polen inofensivo como a un invasor y libera histamina.'},
+ {id:'ear',r:'eye',n:'Infección de oído',d:'Lleva tres días con fiebre y un fuerte dolor de oído.',k:'swell',s:8,x:193,y:66,hr:95,steps:[['doctor'],['antibiotic','pain']],
+  say:{doctor:'El médico vio el tímpano rojo y abultado, señal de infección.',antibiotic:'El médico lo recetó. Tomará todas las dosis como le indicaron.',pain:'El dolor está bajando.'},
+  no:{pain:'Eso puede aliviar el dolor, pero después de tres días, primero averigua la causa.'},
+  why:'El líquido queda atrapado detrás del tímpano y ahí crecen gérmenes. Algunas infecciones de oído se curan sin antibióticos, así que decide el médico.'},
+ {id:'tooth',r:'mouth',n:'Diente permanente caído',d:'Un codazo jugando básquetbol le tumbó un diente permanente. Lo tiene en la mano.',k:'blood',s:3,x:154,y:93,hr:105,steps:[['milk','gauze'],['doctor']],
+  say:{milk:'La leche mantiene vivas las células de la raíz.',gauze:'Morder la gasa redujo el sangrado.',doctor:'El dentista volvió a colocar el diente y lo fijó en su lugar.'},opt:{pain:'Buen extra para el dolor.'},
+  no:{wash:'¡Cuidado! Tallar o usar jabón puede matar las células vivas de la raíz.',doctor:'¡Sí, rápido! Pero primero protege el diente para el viaje.'},
+  why:'La raíz del diente está cubierta de células vivas que pueden volver a unirse. Sujétalo por la corona blanca, nunca por la raíz. Si se puede, lo mejor es volver a poner con cuidado el diente permanente en su hueco enseguida. Si no, usa leche. Nunca vuelvas a poner un diente de leche. ¡Los minutos cuentan!'},
+ {id:'strep',r:'mouth',n:'Infección de garganta por estreptococo',d:'De repente tiene dolor de garganta, fiebre y ganglios del cuello hinchados, pero no tos.',k:'swell',s:9,x:150,y:112,hr:95,steps:[['doctor'],['antibiotic']],
+  say:{doctor:'La muestra de garganta dio positivo para la bacteria estreptococo.',antibiotic:'El antibiótico está matando las bacterias. Lo tomará hasta terminarlo.'},opt:{pain:'Buen extra para el dolor de garganta.',drink:'¡Buen extra! Las bebidas frescas alivian.',rest:'¡Buen extra! El reposo ayuda.'},
+  why:'Casi todos los dolores de garganta son por virus, pero este es por una bacteria. Solo una prueba puede saberlo. Tratarlo evita problemas como la fiebre reumática, que puede dañar el corazón.'},
+ {id:'cold',r:'mouth',n:'Resfriado común',d:'Tiene la nariz que gotea, un leve dolor de garganta y tos, y respira sin problema.',k:'swell',s:7,x:150,y:80,hr:80,steps:[['rest','drink']],
+  say:{rest:'El sistema inmunitario ya está trabajando.',drink:'Los líquidos aflojan la mucosidad y alivian la garganta.'},opt:{pain:'Buen extra si tiene dolor de cuerpo.'},
+  no:{antibiotic:'¡Los antibióticos no matan virus! Usarlos cuando no hacen falta ayuda a que las bacterias se vuelvan resistentes.',doctor:'Un resfriado leve suele curarse en casa.'},
+  why:'Los resfriados son causados por virus. No hay cura, pero la mayoría mejora en una semana más o menos. Ni siquiera los mocos verdes o amarillos significan que necesites antibióticos.'},
+ {id:'asthma',r:'lung',n:'Ataque de asma',d:'Le silba el pecho y lo siente apretado después de correr con aire frío. Tiene asma.',k:'swell',x:181,y:160,hr:120,steps:[['inhaler','rest']],
+  say:{inhaler:'La medicina relajó los músculos que apretaban las vías respiratorias.',rest:'Sentarse derecho facilita la respiración.'},opt:{call:'Buena decisión si le cuesta mucho respirar. Alguien puede llamar mientras usas el inhalador.'},
+  no:{anti:'Demasiado lento, y no abre las vías respiratorias. ¿Qué llevan consigo las personas con asma?',antibiotic:'Esto no es una infección.'},
+  why:'En el asma, las vías respiratorias se hinchan y los músculos a su alrededor aprietan. Un inhalador de rescate las abre en minutos. Si no ayuda, o cuesta hablar, llama al 911.'},
+ {id:'choke',r:'lung',n:'Atragantamiento',d:'Estaba comiendo un hot dog. Ahora no puede hablar, toser ni respirar, y se agarra la garganta.',k:'swell',s:9,x:150,y:112,hr:130,steps:[['thrust'],['doctor']],
+  say:{thrust:'¡5 golpes en la espalda, luego 5 compresiones en el abdomen, una y otra vez hasta que la comida salió disparada!',doctor:'La revisión salió bien. Las compresiones pueden lastimar por dentro.'},opt:{call:'¡Bien! Otra persona llama mientras tú ayudas.'},
+  no:{drink:'¡Nunca! Nada puede pasar por donde está tapado.',cpr:'Todavía está consciente. La RCP empieza si deja de responder.',doctor:'No hay tiempo. ¡No puede respirar ahora mismo!'},
+  why:'La comida tapa la tráquea. El empujón saca aire de los pulmones y dispara la comida como un corcho. Si alguien todavía puede toser o hablar, deja que siga tosiendo. Los bebés menores de 1 año necesitan compresiones en el pecho, no en el abdomen.'},
+ {id:'pneu',r:'lung',n:'Neumonía',d:'Tras una semana de tos tiene fiebre alta, dolor de pecho al inhalar y respiración rápida.',k:'swell',x:119,y:165,hr:110,steps:[['doctor'],['antibiotic'],['rest','drink']],
+  say:{doctor:'El médico oyó crujidos, y los rayos X mostraron una zona infectada.',antibiotic:'El médico sospecha que son bacterias, así que los antibióticos pueden ayudar.',rest:'Los pulmones que se recuperan necesitan reposo.',drink:'Los líquidos ayudan a aflojar la mucosidad.'},opt:{pain:'Buen extra para bajar la fiebre.'},
+  no:{inhaler:'Un inhalador abre vías respiratorias apretadas. Aquí el problema está más adentro del pulmón.'},
+  why:'Unas bolsitas de aire llamadas alvéolos se llenan de líquido, así que llega menos oxígeno a la sangre. La pueden causar bacterias o virus, y los antibióticos solo ayudan contra las bacterias.'},
+ {id:'burn',r:'arm',n:'Quemadura pequeña',d:'Tocó una sartén caliente. Tiene una zona roja y adolorida del tamaño de una moneda, sin ampolla.',k:'swell',s:9,x:52,y:300,hr:90,steps:[['wash'],['bandage']],
+  say:{wash:'El agua fresca corriente se llevó el calor de la piel.',bandage:'Una cubierta limpia y floja la protege.'},opt:{pain:'Buen extra para el ardor.'},
+  no:{ice:'¡Hielo no! Puede dañar la piel que ya está quemada. Usa algo fresco, no helado.',oint:'Primero enfríala. La pomada puede atrapar el calor.',bandage:'¡Pronto! Primero saca el calor.'},
+  why:'La piel se sigue quemando después de soltar la sartén, así que enfríala con agua corriente de 10 a 20 minutos. Las quemaduras grandes, profundas o con ampollas, o en la cara o las manos, necesitan un médico.'},
+ {id:'heartburn',r:'belly',n:'Acidez',d:'Un adulto siente ardor después de comer pizza picante. Empeora al acostarse.',k:'swell',x:150,y:232,hr:78,steps:[['antacid']],
+  say:{antacid:'El antiácido neutralizó el ácido. Eso es química: ¡una base cancela a un ácido!'},opt:{drink:'Unos sorbos pueden bajar el ácido.'},
+  no:{rest:'Acostarse deja subir más ácido. ¡Mejor en posición vertical!',aspirin:'La aspirina puede irritar el estómago y empeorar esto.'},
+  why:'El ácido del estómago subió al esófago, el tubo por donde baja la comida. Puede parecer un problema del corazón, así que los adultos con presión en el pecho, sudor o dificultad para respirar deben llamar al 911.'},
+ {id:'sugar',r:'belly',n:'Azúcar baja en la sangre',d:'Tiene diabetes tipo 1 y no almorzó. Tiembla, suda y siente confusión, pero está consciente y puede tragar.',k:'swell',x:165,y:240,hr:110,steps:[['sugar'],['rest']],
+  say:{sugar:'El jugo llevó azúcar a la sangre rápidamente.',rest:'Descansa y vuelve a medir su azúcar en la sangre en 15 minutos.'},
+  no:{insulin:'¡Peligro! La insulina baja el azúcar en la sangre, y la suya ya está demasiado baja.',drink:'El agua no tiene azúcar. ¿Qué necesita?',rest:'Descansar no basta para subir el azúcar en la sangre.'},
+  why:'El cerebro funciona sobre todo con azúcar. La regla 15-15: unos 15 gramos de azúcar rápida, esperar 15 minutos, volver a medir y repetir si sigue baja. Si alguien se desmaya, no le pongas nada en la boca y llama al 911.'},
+ {id:'ivy',r:'leg',n:'Hiedra venenosa',d:'Caminó entre plantas de tres hojas. Ahora tiene un sarpullido en rayas que pica.',k:'swell',x:118,y:470,hr:80,steps:[['wash'],['hydro']],
+  say:{wash:'Ya no queda aceite de la planta en la piel.',hydro:'La crema calma la inflamación de la piel.'},opt:{ice:'¡Buen extra! Los paños frescos alivian la picazón.'},
+  no:{anti:'¡Sorpresa! Este sarpullido no lo causa la histamina, así que los antihistamínicos no lo curan. ¿Qué se pone en la piel?',antibiotic:'Esto es una reacción al aceite de una planta, no una infección.',hydro:'¡Pronto! Primero quita el aceite de la planta que quede.'},
+  why:'Un aceite llamado urushiol activa las células inmunitarias de la piel horas o días después de tocar la planta. La primera vez puede tardar de 2 a 3 semanas. Lava también tu ropa, porque el aceite se queda pegado.'},
+ {id:'orapp',r:'or',n:'Sacar un apéndice',d:'El estudio mostró apendicitis. El equipo de cirugía usará una cámara diminuta.',k:'swell',x:125,y:274,hr:85,steps:[['sleep'],['clean'],['timeout'],['scalpel'],['camera'],['clip'],['remove'],['suture']],
+  say:{sleep:'Está durmiendo y no siente nada. El anestesiólogo vigila cada respiración.',clean:'El antiséptico mató los gérmenes de la piel.',timeout:'Paciente correcto, cirugía correcta, lugar correcto. Todos están de acuerdo.',scalpel:'Hiciste uno de tres cortes diminutos.',camera:'La pantalla muestra un apéndice rojo e hinchado.',clip:'La base está sellada para que nada se escape.',remove:'El apéndice salió, sellado en una bolsita.',suture:'Todo cerrado. Quizás vuelva a casa en un día más o menos.'},
+  no:{remove:'¡Todavía no! Sigue el orden: verlo, sellarlo y después sacarlo.',clip:'No puedes sellar lo que no ves. Primero llega hasta él.'},
+  why:'Esto es cirugía laparoscópica. Los cortes pequeños suelen causar menos dolor y sanar más rápido que un corte grande.'},
+ {id:'orbone',r:'or',n:'Arreglar una pierna muy rota',d:'La tibia se rompió en pedazos que no están alineados. Un yeso no basta.',k:'swell',x:180,y:460,hr:95,steps:[['sleep'],['clean'],['timeout'],['scalpel'],['align'],['plate'],['xcheck'],['suture']],
+  say:{sleep:'Está durmiendo y no siente nada.',clean:'Las infecciones de hueso son difíciles de tratar, así que limpiar importa mucho.',timeout:'¿Es la pierna correcta? Sí, está marcada con un plumón.',scalpel:'Ahora puedes llegar al hueso.',align:'Los pedazos encajan como un rompecabezas.',plate:'La placa de metal mantiene quietos los pedazos.',xcheck:'Los rayos X muestran que el hueso está derecho.',suture:'Todo cerrado. Ahora el hueso se encarga de sanar.'},
+  no:{plate:'Primero alinea los pedazos, o sanará chueco.',suture:'¡Todavía no! Asegúrate de que la reparación esté terminada y revisada.',numb:'Es una operación grande. Necesita anestesia general.'},
+  why:'La placa no cura el hueso. Lo mantiene quieto mientras las células óseas lo reconstruyen durante varios meses. Muchas placas se quedan para siempre.'},
+ {id:'orpace',r:'or',n:'Poner un marcapasos',d:'Una persona mayor tiene el pulso muy lento y se desmaya a cada rato. Estará con sueño, pero no dormida del todo.',k:'heart',x:150,y:166,hr:38,hr2:70,steps:[['numb','clean'],['timeout'],['scalpel'],['pace'],['suture']],
+  say:{numb:'La piel debajo de la clavícula está dormida.',clean:'La piel está libre de gérmenes.',timeout:'Paciente correcto, aparato correcto, lado correcto.',scalpel:'Hiciste un bolsillito debajo de la piel.',pace:'Guiaste un cable por una vena hasta el corazón. ¡Ya late a un ritmo constante!',suture:'Todo cerrado. La batería suele durar de 5 a 15 años.'},
+  no:{sleep:'La mayoría de los marcapasos no necesitan anestesia general. Mejor duerme solo la zona.'},
+  why:'El corazón tiene su propio marcapasos natural, llamado nódulo sinusal. Cuando sus señales son demasiado lentas, este aparato envía pequeños pulsos eléctricos para mantener el ritmo.'},
+ {id:'ormole',r:'or',n:'Quitar un lunar que cambia',d:'Un lunar del brazo tiene bordes irregulares y varios colores, y ha estado creciendo.',k:'swell',s:7,x:62,y:200,hr:80,steps:[['numb','clean'],['timeout'],['scalpel'],['suture','lab']],
+  say:{numb:'Un pellizquito y luego nada de dolor. ¡Puede platicar contigo!',clean:'La piel está libre de gérmenes.',timeout:'Paciente correcto, y este es el lunar correcto.',scalpel:'Quitaste el lunar completo.',suture:'Unos cuantos puntos lo cerraron muy bien.',lab:'Un patólogo revisó las células con un microscopio: ¡detectado a tiempo!'},
+  no:{sleep:'Es una cirugía muy pequeña. No hace falta dormir al paciente si la piel está dormida.'},
+  why:'Recuerda el ABCDE de los lunares: Asimetría, Bordes, Color, Diámetro, Evolución. Los lunares que cambian se deben revisar, porque el cáncer de piel detectado a tiempo suele curarse. El protector solar ayuda a prevenirlo.'},
+ {id:'rarm',r:'rad',n:'Se cayó del pasamanos',d:'Tiene el antebrazo hinchado y adolorido. ¿Hay un hueso roto?',hr:95,img:'arm',zone:1,steps:[['xray'],['find']],
+  say:{xray:'La imagen está lista.',find:'¡Lo encontraste! La línea oscura e irregular es una fractura del radio.'},no:{ct:'Una tomografía usa más radiación de la que necesitas aquí. Empieza con algo más sencillo.',mri:'Una resonancia es lenta y es mejor para tejidos blandos. ¿Qué muestra los huesos rápido?',ultra:'Otro estudio da una imagen más clara del hueso completo.'},
+  why:'Los rayos X atraviesan los tejidos blandos, pero el calcio de los huesos los bloquea. Por eso los huesos se ven blancos y una fractura parece una línea oscura.'},
+ {id:'rbat',r:'rad',n:'Un niño pequeño se tragó algo',d:'Era pequeño, redondo y brillante, y ahora babea. ¿Una moneda o algo peor?',hr:125,img:'battery',zone:1,steps:[['xray'],['find']],
+  say:{xray:'La imagen está lista.',find:'¡Lo encontraste! El doble anillo indica una pila de botón, no una moneda. Los médicos corren a sacarla.'},no:{mri:'¡Peligro! La resonancia es un imán gigante y esto podría ser metal.',ct:'Hay un estudio más rápido y con menos radiación que muestra bien el metal.',ultra:'El metal en el pecho es difícil de ver con ondas de sonido.'},
+  why:'Una pila de botón atorada en el esófago puede causar quemaduras graves en unas 2 horas. Si un niño pudo haberse tragado una, ve a urgencias de inmediato, aunque parezca estar bien. (Línea de ayuda en EE. UU.: 1-800-498-8666.) ¡Mantenlas lejos de los niños pequeños!'},
+ {id:'rpneu',r:'rad',n:'Una tos que no se quita',d:'Tiene fiebre y una tos profunda. El médico oye crujidos en un lado.',hr:105,img:'lungs',zone:5,steps:[['xray'],['find']],
+  say:{xray:'La imagen está lista.',find:'¡Lo encontraste! La mancha blanca y nublada es neumonía.'},no:{ct:'Una tomografía podría mostrarlo, pero primero va un estudio más sencillo con menos radiación.',mri:'Los pulmones se mueven y están llenos de aire, algo difícil para una resonancia. Prueba algo más sencillo.'},
+  why:'Los pulmones sanos se ven oscuros porque están llenos de aire. El líquido en las bolsitas de aire bloquea más rayos X, así que se ve blanco. En la imagen, el lado izquierdo del paciente queda a tu derecha, ¡como si estuviera frente a ti!'},
+ {id:'rhead',r:'rad',n:'Mala caída y cada vez más sueño',d:'Se golpeó la cabeza sin casco. Ahora siente confusión, vomita y tiene cada vez más sueño.',hr:60,img:'head',zone:0,steps:[['ct'],['find']],
+  say:{ct:'El estudio tardó menos de un minuto.',find:'¡Lo encontraste! La zona brillante con forma de lente es sangrado reciente. El equipo de cirugía viene en camino.'},no:{xray:'Los rayos X muestran el cráneo, pero no el sangrado alrededor del cerebro.',mri:'Es un buen estudio del cerebro, pero lento. Este paciente necesita respuestas en minutos.',ultra:'Las ondas de sonido no atraviesan bien un cráneo grueso.'},
+  why:'La tomografía toma rayos X desde muchos ángulos y una computadora arma cortes con ellos. El sangrado dentro del cráneo presiona el cerebro, así que la rapidez importa. ¡Usa casco!'},
+ {id:'rknee',r:'rad',n:'La rodilla hizo pop',d:'Cayó mal jugando fútbol. La rodilla se hinchó y se siente inestable. Los rayos X no mostraron huesos rotos.',hr:85,img:'knee',zone:4,steps:[['mri'],['find']],
+  say:{mri:'Hizo ruido y tardó unos 30 minutos, pero no hubo radiación.',find:'¡Lo encontraste! La banda oscura tiene un hueco. Es un ligamento roto, el ligamento cruzado anterior (LCA).'},no:{xray:'Ya le hicieron unos. Los rayos X no muestran ligamentos.',ct:'La tomografía es excelente para los huesos, pero otro estudio muestra mejor los ligamentos.',ultra:'Este ligamento está demasiado adentro de la rodilla para verlo bien con sonido.'},
+  why:'La resonancia usa un imán potente y ondas de radio para mostrar los tejidos blandos. El LCA evita que la tibia se deslice hacia adelante.'},
+ {id:'rgall',r:'rad',n:'Dolor tras comida grasosa',d:'Un adulto siente un dolor agudo arriba a la derecha del abdomen después de comidas grasosas.',hr:95,img:'gall',zone:3,steps:[['ultra'],['find']],
+  say:{ultra:'Gel en la barriga y listo: imagen en vivo.',find:'¡Los encontraste! Esos puntos brillantes con sombras oscuras son cálculos biliares (piedras en la vesícula).'},no:{xray:'La mayoría de los cálculos biliares no se ven con rayos X.',ct:'Una tomografía puede no detectar algunos cálculos, y usa radiación. Prueba otro estudio.',mri:'Podría funcionar, pero lo normal es empezar con un estudio más rápido y barato.'},
+  why:'El ultrasonido usa ecos, como un murciélago. Las piedras hacen rebotar el sonido y dejan una sombra detrás. No usa radiación, así que también sirve para ver a los bebés antes de nacer.'}];
+const REGIONS={head:'Cabeza',eye:'Ojos y oídos',mouth:'Boca y garganta',lung:'Pulmones',heart:'Corazón',arm:'Brazos',belly:'Barriga',leg:'Piernas',or:'Quirófano',rad:'Radiología'};
+const roomOf=r=>r==='or'||r==='rad'?r:'aid';
+const chest='<ellipse cx="160" cy="105" rx="120" ry="100" fill="#59656b"/><ellipse cx="98" cy="105" rx="45" ry="72" fill="#1b2327"/><ellipse cx="224" cy="105" rx="45" ry="72" fill="#1b2327"/><path d="M150 100 Q190 105 192 150 Q165 165 140 150Z" fill="#a9b4b9"/><rect x="152" y="5" width="16" height="190" fill="#aeb9be" opacity=".8"/>'+[40,62,84,106,128,150].map(y=>`<path d="M150 ${y} Q90 ${y-22} 54 ${y+18} M170 ${y} Q230 ${y-22} 267 ${y+18}" fill="none" stroke="#c4ced2" stroke-width="5" opacity=".45"/>`).join('');
+const SCANS={
+ arm:'<rect x="0" y="35" width="321" height="125" rx="50" fill="#2c363b"/><path d="M8 60 L152 66 L160 74 L151 83 L8 80Z" fill="#dfe6e8"/><path d="M163 70 L238 60 Q250 72 238 90 L159 87 L168 79Z" fill="#dfe6e8"/><path d="M8 112 L232 116 Q242 126 232 136 L8 132Z" fill="#dfe6e8"/><g fill="#cfd8db"><circle cx="258" cy="74" r="10"/><circle cx="257" cy="98" r="10"/><circle cx="257" cy="121" r="9"/><rect x="272" y="60" width="44" height="10" rx="5"/><rect x="272" y="80" width="46" height="10" rx="5"/><rect x="272" y="104" width="46" height="10" rx="5"/><rect x="272" y="126" width="42" height="10" rx="5"/></g>',
+ battery:chest+'<circle cx="160" cy="52" r="21" fill="#fff"/><circle cx="160" cy="52" r="16" fill="none" stroke="#7d898e" stroke-width="3"/>',
+ lungs:chest+'<g fill="#e6ecee"><circle cx="242" cy="140" r="17" opacity=".75"/><circle cx="233" cy="152" r="14" opacity=".65"/><circle cx="250" cy="126" r="11" opacity=".55"/></g>',
+ head:'<ellipse cx="160" cy="100" rx="106" ry="92" fill="#f2f5f6"/><ellipse cx="160" cy="100" rx="97" ry="83" fill="#6d787d"/><path d="M160 19V181" stroke="#485257" stroke-width="3"/><path d="M150 72 Q132 95 150 122 Q144 96 150 72Z M170 72 Q188 95 170 122 Q176 96 170 72Z" fill="#20282c"/><path d="M68 80 Q74 45 104 32 Q104 66 68 80Z" fill="#fff"/>',
+ knee:'<rect x="70" width="190" height="200" fill="#4a5358"/><path d="M118 0 H200 L206 70 Q224 118 184 118 Q160 108 140 118 Q104 118 112 70Z" fill="#b9c3c7"/><path d="M106 156 Q160 144 216 156 L200 200 H122Z" fill="#b9c3c7"/><ellipse cx="86" cy="76" rx="12" ry="26" fill="#b9c3c7"/><path d="M148 115 L156 126 M168 138 L178 150" stroke="#0b0f11" stroke-width="9"/><path d="M155 124 l5 5 M164 134 l5 5" stroke="#e9eef0" stroke-width="3"/>',
+ gall:'<path d="M145 5 H175 L305 180 Q160 215 15 180Z" fill="#59646a"/><path d="M120 60 Q170 50 200 90 M130 110 Q190 100 230 150 M150 160 Q190 150 215 175" stroke="#7d898e" stroke-width="5" fill="none"/><ellipse cx="80" cy="142" rx="24" ry="17" fill="#0c1114"/><path d="M69 154 L64 189 L80 191 L82 154Z M85 154 L86 191 L99 192 L93 154Z" fill="#1d2529"/><circle cx="75" cy="151" r="6" fill="#fff"/><circle cx="89" cy="150" r="5" fill="#fff"/>'};
+const complete=(c,used)=>c.steps.flat().every(x=>used.includes(x));
+function judge(c,used,t){ // 'ok' | 'done' | 'wrong' | 'used' | 'opt'
+  if(used.includes(t))return 'used';
+  const g=c.steps.find(s=>s.some(x=>!used.includes(x)));
+  if(g&&g.includes(t))return complete(c,[...used,t])?'done':'ok';
+  return c.opt&&c.opt[t]?'opt':'wrong';
+}
+/*UI*/
+const $=s=>document.querySelector(s),panel=$('#panel');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>`&#${m.charCodeAt(0)};`);
+/* How each patient looks: skin tone 0-5, hair style, hair color, shirt color, then g = glasses, s = skirt.
+   Looks never affect the medicine. */
+const SKINS=[['#f6d3bd','#b37a5e'],['#e5b18c','#9b6546'],['#c98e62','#80522f'],['#a56a43','#633a20'],['#7d4b2e','#432412'],['#573322','#27140c']];
+const HAIRS={black:'#241a17',brown:'#4a3326',auburn:'#8a4326',blonde:'#d2a24c',gray:'#b9bec2'};
+const SHIRTS=[['#8fc3d8','#2f7594'],['#a9d3a0','#4c7f45'],['#c9b8e6','#7560a0'],['#93d4c8','#357d70']];
+const CAP='M108 60 Q106 12 150 12 Q194 12 192 60 Q180 34 150 34 Q120 34 108 60Z',PART='M108 64 Q104 12 150 12 Q196 12 192 64 Q184 38 160 29 Q128 36 108 64Z';
+const STYLES={ // [behind the body, in front of the face]
+ short:['',CAP],buzz:['','M109 54 Q111 16 150 16 Q189 16 191 54 Q178 39 150 39 Q122 39 109 54Z'],
+ curly:['M150 2 Q172 -4 182 14 Q202 18 200 40 Q208 58 196 72 H104 Q92 58 100 40 Q98 18 118 14 Q128 -4 150 2Z',CAP],
+ long:['M103 60 Q98 7 150 7 Q202 7 197 60 L205 150 Q178 162 150 152 Q122 162 95 150Z',PART],
+ pig:['M104 80 Q84 84 86 108 Q90 126 100 126 Q110 108 108 84Z M196 80 Q216 84 214 108 Q210 126 200 126 Q190 108 192 84Z',PART],
+ pony:['M176 16 Q222 16 216 84 Q212 104 200 96 Q206 54 180 42Z',PART],
+ bun:['M150 -12 A15 15 0 1 1 149.9 -12Z',PART],
+ bald:['','M109 64 Q104 44 113 34 Q117 50 113 66Z M191 64 Q196 44 187 34 Q183 50 187 66Z']};
+const LOOKS=Object.fromEntries(`nose 2 short black 0
+conc 4 pig black 1
+ana 0 long auburn 2
+arrest 1 buzz brown 3
+mi 3 bun gray 2
+race 5 pony black 1
+bee 1 curly brown 0
+cut 3 short black 1
+wrist 0 short blonde 3
+hives 2 long black 0 s
+bug 5 buzz black 2
+app 1 pony brown 1
+orapp 1 pony brown 1
+knee 4 curly black 3
+ankle 2 bun brown 2
+thigh 0 buzz auburn 0
+flu 3 pig black 3
+splash 1 long brown 1
+pollen 4 short black 0 g
+ear 0 curly auburn 1
+tooth 5 short black 0
+strep 2 pig brown 2 s
+cold 0 long blonde 3 g
+asthma 4 pony black 0
+choke 1 short brown 1
+pneu 3 bald gray 0
+burn 2 curly black 2 s
+heartburn 0 short brown 3
+sugar 5 long black 1
+ivy 1 buzz blonde 2
+orbone 4 short black 3
+orpace 0 short gray 1 g
+ormole 1 pony auburn 0
+rarm 5 curly black 2 s
+rbat 2 short black 1
+rpneu 0 bun gray 2 g
+rhead 3 buzz black 3
+rknee 4 long black 1
+rgall 2 short brown 0 g`.split('\n').map(l=>{const [id,...a]=l.split(' ');return [id,a]}));
+let cast=0;
+function dress([skin,style,hair,shirt,extra]){const root=document.documentElement.style,set=(n,v)=>$('#body').style.setProperty('--'+n,v),tone=SKINS[skin];
+  set('skin',tone[0]);set('edge',tone[1]);set('cloth',SHIRTS[shirt][0]);set('seam',SHIRTS[shirt][1]);set('hair',HAIRS[hair]);set('lip',skin>3?'#e8a598':'#7a3b32');
+  root.setProperty('--op',tone[0]);root.setProperty('--guide',skin>2?'#ffffff':'#16323f');
+  $('#hairback').setAttribute('d',STYLES[style][0]);$('#hairfront').setAttribute('d',STYLES[style][1]);$('#glasses').style.display=extra==='g'?'':'none';
+  $('#pants').setAttribute('d',extra==='s'?'M103 306 H197 L214 398 Q150 410 86 398Z':'M103 306 H197 L202 390 H156 L150 344 L144 390 H98Z')}
+const MAX=CASES.length*3;
+let run=null,room='aid',region=null,cur=null,used=[],miss=0,heart=75,stopMini=null,tops=[],saveNote='';
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},fetchLocal=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+/* Scores: the launcher writes scores.json. If the page is opened directly, this browser remembers them. */
+const SERVER=false; // web version: scores stay in this browser
+const total=()=>Object.values(run.res).reduce((a,b)=>a+b,0),helped=()=>Object.values(run.res).filter(n=>n>0).length;
+async function api(body){const r=await fetch('/api/scores',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+function keepBest(rows,b){const o=rows.find(r=>r.name.toLowerCase()===b.name.toLowerCase());if(!o)rows.push(b);else if(b.stars>o.stars)Object.assign(o,{stars:b.stars,helped:b.helped});return rows.sort((a,z)=>z.stars-a.stars)}
+async function loadTops(){if(!SERVER){tops=fetchLocal('bodyRescueScores')||[];return}try{tops=await api();saveNote=''}catch(e){saveNote='No se pudieron leer los puntajes de scores.json: '+e.message}}
+async function saveTop(){const b={name:run.name,stars:total(),helped:helped()};
+  if(!SERVER){tops=keepBest(fetchLocal('bodyRescueScores')||[],b);store('bodyRescueScores',tops);return}
+  try{tops=await api(b);saveNote=''}catch(e){saveNote='No se guardó el puntaje. ¿Sigue abierta la ventana del programa?'}score()}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function score(){$('#score').textContent=run?`${run.name}: ${total()} de ${MAX} estrellas · ${helped()} de ${CASES.length} pacientes atendidos${saveNote?' · '+saveNote:''}`:''}
+function setHeart(h){heart=h;$('#hr').textContent=h?`♥ ${h} latidos/min`:'¡Sin pulso!';$('#hr').style.color=h?'':'#ff8a80'}
+function leave(){if(stopMini)stopMini();stopMini=null;cur=null;$('#mark').innerHTML='';setHeart(75);$('#mouth').setAttribute('d','M137 92 Q150 101 163 92')}
+function light(){document.querySelectorAll('.region').forEach(g=>g.classList.toggle('on',g.dataset.r===region));document.querySelectorAll('[data-room]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===room))}
+const nextFace=()=>dress(LOOKS[CASES[cast++*7%CASES.length].id]);
+function askName(){leave();nextFace();region=null;light();
+  panel.innerHTML='<h2>¿Quién juega?</h2><p>Tu mejor puntaje se guarda con tu nombre.</p><form><label>Nombre <input id="name" maxlength="24" autocomplete="off" required></label> <button class="btn">Empezar</button></form><p class="small"><b>Es solo un juego:</b> no es consejo médico ni un curso de primeros auxilios. En una emergencia real, busca a un adulto y llama al 911 (o al número de emergencias de tu país).</p><div id="list"></div>';
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim().replace(/\s+/g,' ');if(!n)return;run={name:n,res:{}};store('bodyRescueRun',run);score();home()};
+  $('#name').focus();loadTops().then(()=>{if($('#list'))$('#list').innerHTML=tops.length||saveNote?'<h2 style="margin-top:20px">Mejores puntajes</h2>'+topTable():''})}
+const topTable=()=>(saveNote?`<p>${esc(saveNote)}</p>`:'')+(tops.length?'<table><tr><th>Jugador</th><th>Mejor puntaje</th><th>Pacientes atendidos</th></tr>'+tops.slice(0,10).map(t=>`<tr><td>${esc(t.name)}</td><td>${+t.stars} estrellas</td><td>${+t.helped} pacientes</td></tr>`).join('')+'</table>':'<p>Todavía no hay puntajes. ¡Estrena la lista!</p>');
+async function showTops(){leave();region=null;light();await loadTops();
+  panel.innerHTML='<h2>Mejores puntajes</h2>'+topTable()+`<p class="small">${SERVER?'Guardado en scores.json, junto al juego.':'Guardado solo en este navegador.'}</p><div class="row"><button class="btn" id="ok">Volver al juego</button></div>`;
+  $('#ok').onclick=()=>run?home():askName()}
+function home(){if(!run)return askName();leave();region=null;nextFace();if(room!=='aid')return openRegion(room);light();score();
+  const all=CASES.every(c=>c.id in run.res);
+  panel.innerHTML=(all?`<h2>¡Fin del turno, doc ${esc(run.name)}!</h2><p>Ganaste ${total()} de ${MAX} estrellas. Empieza un juego nuevo para superarlo, o repite cualquier paciente para practicar.</p>`
+  :'<h2>Tus pacientes te necesitan</h2><p>Toca el cuerpo o un botón de abajo. Elige las herramientas correctas en el orden correcto. Con 3 errores, tu residente a cargo toma el caso y recibes 0 estrellas por ese paciente.</p>')
+  +'<div class="areas">'+Object.keys(REGIONS).map(r=>{const c=CASES.filter(x=>x.r===r);return `<button class="case" data-g="${r}"><b>${REGIONS[r]}</b>${c.filter(x=>x.id in run.res).length} de ${c.length} pacientes listos</button>`}).join('')+'</div>';
+  panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openRegion(b.dataset.g))}
+function openRegion(r){if(!run)return askName();leave();region=r;room=roomOf(r);light();score();
+  panel.innerHTML=`<h2>${REGIONS[r]}</h2><p>${r==='or'?'¡A lavarse las manos! Cada operación tiene un orden.':r==='rad'?'Elige el mejor estudio y luego encuentra el problema.':'¿A quién vas a ayudar?'}</p><div class="cases">`+CASES.filter(c=>c.r===r).map(c=>{const n=run.res[c.id];return `<button class="case" data-c="${c.id}">${n===undefined?'':`<span class="stars" aria-label="${n} de 3 estrellas">${stars(n)}</span>`}<b>${c.n}</b>${c.d}</button>`}).join('')+'</div><div class="row"><button class="btn alt" id="back">Todas las áreas</button></div>';
+  panel.querySelectorAll('.case').forEach(b=>b.onclick=()=>openCase(b.dataset.c));$('#back').onclick=()=>{room='aid';home()}}
+function mark(fixed){const c=cur,m=$('#mark'),has=t=>used.includes(t),s=c.s||0;let h='';fixed=fixed||complete(c,used);
+  $('#mouth').setAttribute('d',fixed?'M137 92 Q150 101 163 92':'M137 97 Q150 88 163 97');
+  if(!c.k){m.innerHTML='';return}
+  const covered=has('bandage')||has('tourniquet')||(has('gauze')&&c.r!=='head'&&c.r!=='mouth'),calm=fixed||(has('gauze')&&c.id!=='thigh');
+  if(c.k==='blood'&&!calm)h+=`<circle cx="${c.x}" cy="${c.y}" r="${c.id==='nose'?3:s||8}" fill="#c8323c"/><circle class="drop" cx="${c.x-2}" cy="${c.y+5}" r="4" fill="#c8323c"/><circle class="drop b" cx="${c.x+3}" cy="${c.y+5}" r="4" fill="#c8323c"/>`;
+  if(c.k==='swell'&&!fixed)h+=`<circle class="glow" cx="${c.x}" cy="${c.y}" r="${s||Math.max(8,15-used.length*2)}" fill="#e2453f" stroke="#fff" stroke-width="1.5" opacity=".8"/>`;
+  if(c.k==='heart')h+=`<path ${fixed?'':'class="glow"'} transform="translate(${c.x} ${c.y})" d="M0 16 C-28 -4 -12 -20 0 -7 C12 -20 28 -4 0 16Z" fill="${fixed?'#2B8A64':'#c8323c'}"/>`;
+  if(covered)h+=`<rect x="${c.x-15}" y="${c.y-9}" width="30" height="18" rx="4" fill="#fffdf4" stroke="#9aa"/>`;
+  if(has('tourniquet'))h+=`<rect x="${c.x-28}" y="${c.y-48}" width="50" height="9" rx="3" fill="#16323f"/>`;
+  if(has('splint'))h+=`<rect x="${c.x-5}" y="${c.y-50}" width="10" height="72" rx="4" fill="#D6A419" stroke="#7b5c08" transform="rotate(-10 ${c.x} ${c.y})"/>`;
+  if(has('scalpel')){const x=c.x,y=c.id==='orpace'?c.y-28:c.y;h+=`<path d="M${x-13} ${y}H${x+13}" stroke="#fff" stroke-width="5"/><path d="M${x-12} ${y}H${x+12}" stroke="#a3262f" stroke-width="3"/>`;if(has('suture'))h+=`<path d="M${x-8} ${y-5}v10M${x} ${y-5}v10M${x+8} ${y-5}v10" stroke="#176B91" stroke-width="2.5"/>`}
+  m.innerHTML=h}
+function strikes(){$('#strikes').innerHTML=`<span aria-label="${miss} de 3 errores">${'✕'.repeat(miss)}<span style="color:#b9c8cf">${'✕'.repeat(3-miss)}</span></span>`;const h=$('#hint');if(h)h.disabled=miss>1}
+function openCase(id){leave();cur=CASES.find(c=>c.id===id);region=cur.r;room=roomOf(region);light();used=[];miss=0;setHeart(cur.hr);dress(LOOKS[id]);mark();
+  panel.innerHTML=`<div id="strikes"></div><h2>${cur.n}</h2><p>${cur.d}</p>${id in run.res?'<p class="small">Ronda de práctica: tus estrellas para este paciente ya están decididas.</p>':''}<div id="msg" role="status">${room==='rad'?'¿Qué estudio debes usar?':'¿Qué debes hacer primero?'}</div><div id="mini"></div><div id="tools">`+
+   TRAYS[room].map(([h,l])=>`<h3>${h}</h3><div class="tools">`+l.split(' ').map(k=>`<button class="tool" data-t="${k}"><span aria-hidden="true">${TOOLS[k][0]}</span>${TOOLS[k][1]}</button>`).join('')+'</div>').join('')+
+   '</div><div class="row"><button class="btn alt" id="hint">Pista (cuesta 1 error)</button><button class="btn alt" id="back">Volver</button></div>';
+  strikes();panel.querySelectorAll('.tool').forEach(b=>b.onclick=()=>pick(b.dataset.t));
+  $('#hint').onclick=()=>{const g=cur.steps.find(s=>s.some(x=>!used.includes(x)));strike('Pista: prueba "'+TOOLS[g.find(x=>!used.includes(x))][1]+'".')};
+  // Leaving after a strike still counts, so backing out cannot erase strikes.
+  $('#back').onclick=()=>{if(miss&&!(cur.id in run.res)){if(!confirm('¿Dejar a este paciente? Ya tienes un error, así que recibirás 0 estrellas.'))return;award(0)}openRegion(region)}}
+function say(t,c){const m=$('#msg');m.textContent=t;m.className=c}
+function lock(on){panel.querySelectorAll('.tool').forEach(b=>b.disabled=on||used.includes(b.dataset.t));$('#hint').disabled=on||miss>1}
+function strike(t){miss++;strikes();if(miss>=3)takeOver(t);else say(t,'bad')}
+function start(t,v){const go=()=>{$('#mini').innerHTML='';stopMini=null;apply(t,v)};if(MINI[t]){lock(true);MINI[t](go)}else go()}
+function pick(t){const v=judge(cur,used,t);
+  if(v==='used')return;
+  if(v==='wrong')return strike((cur.no&&cur.no[t])||WRONG[t]);
+  if(v==='opt'){used.push(t);lock(false);say(cur.opt[t]+' ¿Qué más necesita?','good');return}
+  start(t,v)}
+function award(n){if(cur.id in run.res)return;run.res[cur.id]=n;store('bodyRescueRun',run);score();saveTop()}
+function apply(t,v){used.push(t);const b=panel.querySelector(`[data-t="${t}"]`);if(b)b.classList.add('used');lock(false);mark();if(t==='pace')setHeart(cur.hr2);
+  if(v==='ok'){if(room==='rad')return start('find','done');say(cur.say[t]+' ¿Qué sigue?','good');return}
+  const n=3-miss,practice=cur.id in run.res;award(n);say(cur.say[t],'good');finish(`¡Paciente atendido! <span style="color:#8a6500">${stars(n)}</span>`,practice?'<p class="small">Ronda de práctica: tu puntaje no cambia.</p>':'')}
+function takeOver(t){if(stopMini)stopMini();stopMini=null;$('#mini').innerHTML='';award(0);mark(true);
+  say('¡Tercer error! '+t,'over');
+  finish('Tu residente a cargo toma el caso',`<p>«Yo me encargo. ¡Mira y aprende!» El paciente está bien, pero recibes 0 estrellas.</p><p><b>El orden correcto:</b> ${cur.steps.map(g=>g.map(x=>TOOLS[x][1]).join(' y ')).join(' → ')}</p>`)}
+function finish(title,extra){const c=cur;setHeart(c.hr2||(c.id==='mi'?90:75));$('#tools').remove();
+  const all=CASES.every(x=>x.id in run.res);
+  panel.querySelector('.row').innerHTML='<button class="btn" id="next">'+(all?'Ver resultados':'Más pacientes')+'</button><button class="btn alt" id="again">Practicar otra vez</button>';
+  const w=document.createElement('div');w.innerHTML=`<h2 style="margin-top:14px">${title}</h2>${extra}<p><b>La ciencia:</b> ${c.why}</p>`;$('#mini').after(w);
+  $('#next').onclick=()=>{if(all||!CASES.some(x=>x.r===c.r&&!(x.id in run.res))){room='aid';home()}else openRegion(c.r)};
+  $('#again').onclick=()=>openCase(c.id);$('#next').focus()}
+const MINI={
+ gauze(go){say('Mantén presionado. ¡No sueltes para mirar!','');
+  $('#mini').innerHTML='<button class="big" id="act">PRESIONA</button><div class="bar"><i></i></div>';
+  const b=$('#act'),bar=$('#mini i');let down=false,p=0;
+  b.onpointerdown=()=>down=true;b.oncontextmenu=e=>e.preventDefault();
+  b.onpointerup=b.onpointerleave=b.onpointercancel=b.onblur=b.onkeyup=()=>down=false;
+  b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();down=true}};b.focus();
+  const iv=setInterval(()=>{p=Math.max(0,p+(down?1:-1.5));bar.style.width=p/60*100+'%';if(p>=60){clearInterval(iv);go()}},50);
+  stopMini=()=>clearInterval(iv)},
+ cpr(go){say('Presiona fuerte y rápido en el centro del pecho. Sigue el ritmo: de 100 a 120 compresiones/min.','');
+  $('#mini').innerHTML='<button class="big beat" id="act">EMPUJA</button><p id="rate" style="margin:12px 0 0">Toca al ritmo del botón</p><div class="bar"><i></i></div>';
+  let ts=[],good=0,all=0;const b=$('#act');b.focus();
+  b.onclick=()=>{ts.push(performance.now());ts=ts.slice(-5);all++;
+   if(ts.length>2){const r=Math.round(60000*(ts.length-1)/(ts[ts.length-1]-ts[0])),ok=r>=90&&r<=130;if(ok)good++;
+    $('#rate').textContent=`${r} compresiones/min: `+(ok?'¡gran ritmo!':r<90?'¡más rápido!':'¡un poco más lento!')}
+   $('#mini i').style.width=Math.min(100,Math.max(good/20,all/50)*100)+'%';
+   if(good>=20||all>=50)go()}},
+ aed(go){say('El desfibrilador te guía con su voz: «Descarga recomendada. Aléjense».','');
+  $('#mini').innerHTML='<button class="btn" id="act">Grita «¡Todos atrás!»</button>';
+  const b=$('#act');b.focus();b.onclick=()=>{b.textContent='⚡ Presiona el botón de descarga';b.style.background='#c8323c';b.onclick=go}},
+ // Drag along the dotted line. Keyboard: right arrow.
+ scalpel(go){say('Despacio y con pulso firme: arrastra sobre la línea punteada. (Teclado: flecha derecha.)','');
+  const P=[...Array(41)].map((_,i)=>[40+i*6,60+12*Math.sin(i/6)]),d=a=>'M'+a.map(p=>p.join(' ')).join('L');
+  $('#mini').innerHTML=`<svg class="op" id="act" tabindex="0" role="img" aria-label="Línea de corte" viewBox="0 0 320 120"><rect width="320" height="120" fill="var(--op)"/><path d="${d(P)}" fill="none" stroke="var(--guide)" stroke-width="3" stroke-dasharray="3 7"/><path id="cut" fill="none" stroke="#d3202c" stroke-width="5" stroke-linecap="round"/><circle id="tip" r="9" fill="#d9e6ec" stroke="#16323f" stroke-width="3"/></svg>`;
+  const s=$('#act');let i=0,down=false,over=false;
+  const show=()=>{$('#cut').setAttribute('d',d(P.slice(0,i+1)));$('#tip').setAttribute('cx',P[i][0]);$('#tip').setAttribute('cy',P[i][1])};
+  const step=()=>{if(over)return;i++;show();if(i===40){over=true;go()}};
+  const move=(x,y)=>{while(!over&&i<40&&Math.hypot(P[i+1][0]-x,P[i+1][1]-y)<14)step()};
+  const at=e=>{const m=s.getScreenCTM();move((e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d)};
+  s.onpointerdown=e=>{down=true;s.setPointerCapture(e.pointerId);at(e)};s.onpointermove=e=>{if(down)at(e)};s.onpointerup=s.onpointercancel=()=>down=false;
+  s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();step()}};show();s.focus()},
+ // Click the glowing dot, side to side. Keyboard: space.
+ suture(go){say('Cierra con puntos: toca los puntos brillantes de lado a lado. (Teclado: barra espaciadora.)','');
+  const P=[...Array(10)].map((_,i)=>[50+Math.floor(i/2)*55,i%2?88:32]);let i=0;
+  $('#mini').innerHTML='<svg class="op" id="act" tabindex="0" role="img" aria-label="Herida para suturar" viewBox="0 0 320 120"></svg>';const s=$('#act');
+  const show=()=>s.innerHTML=`<rect width="320" height="120" fill="var(--op)"/><path d="M35 60H285" stroke="#a3262f" stroke-width="${8-i*.6}" stroke-linecap="round"/><polyline points="${P.slice(0,i).join(' ')}" fill="none" stroke="#176B91" stroke-width="4"/>`+P.map((p,k)=>`<circle class="dot${k===i?' glow':''}" data-k="${k}" cx="${p[0]}" cy="${p[1]}" r="${k===i?14:8}" fill="${k<i?'#176B91':k===i?'#D6A419':'#fff'}" stroke="#16323f" stroke-width="2"/>`).join('');
+  const step=()=>{i++;show();if(i===10)go()};
+  s.onclick=e=>{if(i<10&&e.target.dataset.k==i)step()};s.onkeydown=e=>{if(e.key===' '&&i<10){e.preventDefault();step()}};show();s.focus()},
+ find(go){say('Lee la imagen: toca el cuadro donde algo se vea mal.','');
+  $('#mini').innerHTML=`<svg class="op" id="act" viewBox="0 0 321 200"><rect width="321" height="200" fill="#080c0f"/>${SCANS[cur.img]}`+[0,1,2,3,4,5].map(z=>`<rect class="zone" data-z="${z}" tabindex="0" role="button" aria-label="${z<3?'Arriba':'Abajo'}, ${['izquierda','centro','derecha'][z%3]}" x="${z%3*107}" y="${z<3?0:100}" width="107" height="100"/>`).join('')+'</svg><p class="small">Es un dibujo sencillo, no una imagen médica real.</p>';
+  $('#mini').querySelectorAll('.zone').forEach(b=>{const f=()=>{if(+b.dataset.z===cur.zone)go();else if(!b.classList.contains('no')){b.classList.add('no');strike('Esa parte se ve normal. Compara el lado izquierdo con el derecho y busca algo que no encaje.')}};
+   b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
+};
+
+document.querySelectorAll('.region').forEach(g=>{g.onclick=()=>openRegion(g.dataset.r);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRegion(g.dataset.r)}}});
+document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{room=b.dataset.room;home()});
+$('#topbtn').onclick=showTops;
+$('#reset').onclick=()=>{if(!run||!Object.keys(run.res).length||confirm('¿Empezar un juego nuevo? Tu mejor puntaje queda guardado.')){run=null;room='aid';store('bodyRescueRun',null);score();askName()}};
+// Heart monitor: simplified ECG shape, not real patient data
+const cv=$('#ecg'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bump=(p,c,w,a)=>a*Math.exp(-(((p-c)/w)**2));
+let phase=0,last=0,trace=Array(300).fill(0),acc=0;
+function sample(){if(!heart){phase+=.02;return 9*Math.sin(phase*31)+7*Math.sin(phase*47+1)+5*Math.sin(phase*19)}
+  phase=(phase+heart/60*.01)%1;return bump(phase,.2,.03,4)+bump(phase,.3,.012,-4)+bump(phase,.33,.014,36)+bump(phase,.37,.014,-9)+bump(phase,.6,.05,7)}
+function draw(){cx.clearRect(0,0,600,56);cx.strokeStyle=heart?'#7ff0b4':'#ff8a80';cx.lineWidth=2.5;cx.beginPath();trace.forEach((v,i)=>cx.lineTo(i*2,42-v*.95+(heart?0:-14)));cx.stroke()}
+function tick(t){acc+=Math.min(100,t-last);last=t;while(acc>=10){trace.push(sample());trace.shift();acc-=10}draw();requestAnimationFrame(tick)}
+if(still)setInterval(()=>{trace=trace.map(sample);draw()},2000);else requestAnimationFrame(tick);
+
+run=fetchLocal('bodyRescueRun');
+if(run&&(!run.name||!run.res))run=null;
+if(run){loadTops();home()}else askName();
+</script>
+</body>
+</html>
