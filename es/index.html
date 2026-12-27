@@ -63,8 +63,9 @@ main{margin-top:12px;align-items:start}#tools{display:block}h3{font-size:16px;ma
 .hit{fill:transparent}.region:hover .hit,.region.on .hit{fill:#f6cf7a;fill-opacity:.65}
 .lobe{fill:#f0b7b0;stroke:#a65a52;stroke-width:1.5}.region:hover .lobe,.region.on .lobe{fill:#f6cf7a}
 .lead{stroke:#547080;stroke-width:1.5}
-#strikes{float:right;font-weight:800;color:var(--red);font-size:18px}
-#msg.over{background:#f9dcdc}
+#strikes{color:var(--soft)}#strikes b{color:var(--red);font-size:19px;letter-spacing:2px;overflow-wrap:anywhere}
+.rate{position:relative;display:inline-block;color:#c3d1d8;white-space:nowrap}.rate i{position:absolute;left:0;top:0;overflow:hidden;color:#b57f00;font-style:normal}
+.small a{color:var(--blue)}
 .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 table{border-collapse:collapse;width:100%;margin:8px 0}td,th{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
 input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:9px;width:220px;max-width:100%}
@@ -77,7 +78,7 @@ header a{border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px;
 </head>
 <body>
 <header><h1>Sana Sana</h1><span id="score"></span><a href="../index.html" lang="en" hreflang="en">English</a><button id="topbtn">Mejores puntajes</button><button id="reset">Juego nuevo</button></header>
-<nav class="rooms" aria-label="Salas"><button data-room="aid">🚑 Primeros auxilios</button><button data-room="or">🏥 Quirófano</button><button data-room="rad">🩻 Radiología</button></nav>
+<nav class="rooms" aria-label="Salas"><button data-room="aid">🚑 Primeros auxilios</button><button data-room="or">🏥 Quirófano</button><button data-room="rad">🩻 Radiología</button><button data-room="wom">💜 Salud de la mujer</button></nav>
 <main>
 <section class="card" aria-label="Paciente">
 <svg id="body" viewBox="-6 -14 332 566" aria-label="Cuerpo interactivo">
@@ -119,6 +120,8 @@ header a{border:1px solid #7fa0af;border-radius:8px;color:#fff;padding:4px 12px;
 <footer><b>Aviso importante:</b> Sana Sana es un juego para aprender y divertirse. Simplifica la medicina real. No es consejo médico ni un curso de primeros auxilios, y no sustituye a un médico. Nunca lo uses para diagnosticar o tratar a nadie. En una emergencia real, busca a un adulto y llama de inmediato al 911 (o al número de emergencias de tu país). Toma medicinas solo cuando te las dé un adulto de confianza.</footer>
 <script>
 const TOOLS={
+ cool:['🪭','Abanico + ropa ligera'],sun:['🧢','Protección solar'],strong:['🏋️','Ejercicio de fuerza y equilibrio'],daily:['🗓️','Pastilla diaria recetada'],iron:['🥬','Hierro (comida o pastillas)'],
+ calcium:['🧀','Calcio + vitamina D'],test:['🧪','Análisis de sangre u orina'],bp:['💓','Medir la presión arterial'],dexa:['🦴','Estudio de los huesos'],
  gauze:['🧻','Gasa + presión'],bandage:['🩹','Venda o curita'],tourniquet:['🪢','Torniquete'],wash:['🚿','Lavar o enjuagar'],ice:['🧊','Compresa fría'],
  splint:['📏','Férula'],rest:['🛋️','Reposo'],drink:['🥤','Sorbos de líquido'],milk:['🥛','Vaso de leche'],
  anti:['💊','Antihistamínico'],pain:['🌡️','Medicina para dolor y fiebre'],antibiotic:['🦠','Antibiótico'],inhaler:['💨','Inhalador de rescate'],aspirin:['⚪','Aspirina'],
@@ -132,8 +135,12 @@ const TOOLS={
 const TRAYS={
  aid:[['Primeros auxilios','gauze bandage tourniquet wash ice splint rest drink milk'],['Medicinas','anti pain antibiotic inhaler aspirin antacid hydro oint epi sugar insulin'],['Emergencias y ayuda médica','call cpr aed thrust doctor']],
  or:[['Herramientas de cirugía','align sleep numb scalpel camera xcheck lab clean pace timeout plate clip remove suture']],
- rad:[['¿Qué estudio es mejor?','xray ultra ct mri']]};
+ rad:[['¿Qué estudio es mejor?','xray ultra ct mri']],
+ wom:[['Cuidados','rest drink cool sun strong'],['Medicinas y comida','daily iron calcium antibiotic aspirin pain'],['Ayuda médica y estudios','doctor test bp dexa ultra call']]};
 const WRONG={
+ cool:'Refrescarse ayuda cuando alguien tiene mucho calor. No es lo que se necesita ahora.',sun:'La protección solar previene quemaduras y algunos sarpullidos. No es lo que se necesita ahora.',strong:'El ejercicio mantiene fuertes los músculos y los huesos. No es lo que se necesita ahora.',
+ daily:'Algunas personas necesitan una pastilla diaria, pero solo cuando un médico sabe qué debe tratar.',iron:'El hierro ayuda al cuerpo a fabricar glóbulos rojos. No es lo que se necesita ahora.',calcium:'El calcio y la vitamina D ayudan a formar los huesos. No es lo que se necesita ahora.',
+ test:'Los análisis encuentran pistas en la sangre o la orina. No es lo que se necesita ahora.',bp:'Esto mide con cuánta fuerza empuja la sangre en los vasos sanguíneos. No es lo que se necesita ahora.',dexa:'Este estudio mide qué tan fuertes son los huesos. No es lo que se necesita ahora.',
  gauze:'La gasa absorbe la sangre y ayuda a que coagule. No es lo que se necesita ahora.',
  bandage:'Una venda cubre o sostiene una lesión. No es lo que se necesita ahora.',
  tourniquet:'Un torniquete corta el flujo de sangre. Solo es para sangrados de un brazo o una pierna que ponen en peligro la vida.',
@@ -165,12 +172,12 @@ const WRONG={
  camera:'La cámara no es lo que necesitas en este paso.',clip:'No hay nada que sellar en este paso.',remove:'No hay nada que sacar en este paso.',
  align:'No hay ningún hueso que alinear en este paso.',plate:'Una placa de metal no es lo que necesitas en este paso.',xcheck:'No hace falta un control con rayos X en este paso.',
  pace:'Un marcapasos no es lo que necesitas en este paso.',lab:'Todavía no hay nada que enviar al laboratorio, o este paciente no lo necesita.',suture:'Todavía no es hora de cerrar.',
- xray:'Otro estudio es mejor opción.',ultra:'Otro estudio es mejor opción.',ct:'Otro estudio es mejor opción.',mri:'Otro estudio es mejor opción.'};
+ xray:'Otro estudio es mejor opción.',ultra:'El ultrasonido crea imágenes con ondas de sonido. No es la mejor opción aquí.',ct:'Otro estudio es mejor opción.',mri:'Otro estudio es mejor opción.'};
 // steps: each inner list is a group; tools in a group can be used in any order.
 const CASES=[
  {id:'nose',r:'head',n:'Sangrado de nariz',d:'Le gotea sangre de un lado de la nariz después de un pelotazo.',k:'blood',x:147,y:80,hr:95,steps:[['rest'],['gauze']],
   say:{rest:'Sentarse e inclinarse hacia adelante evita que la sangre baje por la garganta.',gauze:'Apretaste la parte blanda de la nariz y la sangre coaguló.'},
-  why:'Los vasos sanguíneos pequeños de la nariz se rompen con facilidad. En la vida real, aprieta de 10 a 15 minutos sin soltar para mirar. ¡Inclínate hacia adelante, no hacia atrás! Si dura más de 30 minutos, ve a urgencias.'},
+  why:'Los vasos sanguíneos pequeños de la nariz se rompen con facilidad. En la vida real, aprieta 10 minutos completos sin soltar para mirar. ¡Inclínate hacia adelante, no hacia atrás! ¿Sigue sangrando? Aprieta otros 10. Si no se detiene, busca ayuda médica de inmediato.'},
  {id:'conc',r:'head',n:'Golpe en la cabeza jugando fútbol',d:'Tiene dolor de cabeza y mareo, y olvidó el marcador.',k:'swell',x:172,y:40,hr:85,steps:[['rest'],['doctor']],
   say:{rest:'Dejó de jugar de inmediato. Un segundo golpe podría ser peligroso.',doctor:'El médico hizo una revisión y un plan para volver a jugar sin peligro.'},
   why:'Una conmoción cerebral ocurre cuando el cerebro se sacude dentro del cráneo. No se ve desde afuera, así que estos síntomas siempre necesitan a un adulto y a un médico. Llama al 911 si el dolor de cabeza sigue empeorando, vomita varias veces, tiene una convulsión, está muy confundido o cuesta despertarlo.'},
@@ -232,7 +239,7 @@ const CASES=[
  {id:'splash',r:'eye',n:'Limpiador en el ojo',d:'Le cayó limpiador en aerosol en un ojo. Le arde y le llora.',k:'swell',s:7,x:165,y:62,hr:100,steps:[['wash'],['doctor']],
   say:{wash:'Mucha agua tibia y suave se llevó el químico.',doctor:'El médico revisó la parte transparente del frente del ojo para ver si había daño.'},
   no:{doctor:'Sí, ¡pero primero enjuaga! Cada segundo que el químico sigue adentro puede hacer daño.',ice:'El frío no quita el químico.'},
-  why:'Los químicos pueden quemar la córnea, la ventana transparente del frente del ojo. En la vida real, enjuaga al menos 20 minutos y pide a un adulto que llame al centro de control de envenenamiento (1-800-222-1222 en EE. UU.).'},
+  why:'Los químicos pueden quemar la córnea, la ventana transparente del frente del ojo. En la vida real, enjuaga al menos 30 minutos y pide a un adulto que llame al centro de control de envenenamiento (1-800-222-1222 en EE. UU.).'},
  {id:'pollen',r:'eye',n:'Ojos con picazón en primavera',d:'Cada primavera le pican y le lloran los dos ojos, y estornuda mucho.',k:'swell',s:7,x:135,y:62,hr:75,steps:[['anti','ice']],
   say:{anti:'La histamina está bloqueada, así que hay menos picazón y estornudos.',ice:'Un paño fresco calma los ojos hinchados.'},opt:{wash:'¡Buen extra! Enjuagar la cara quita el polen.'},
   no:{antibiotic:'Aquí no hay infección. Pasa cada primavera, así que ¿qué podría causarlo?'},
@@ -251,7 +258,7 @@ const CASES=[
  {id:'cold',r:'mouth',n:'Resfriado común',d:'Tiene la nariz que gotea, un leve dolor de garganta y tos, y respira sin problema.',k:'swell',s:7,x:150,y:80,hr:80,steps:[['rest','drink']],
   say:{rest:'El sistema inmunitario ya está trabajando.',drink:'Los líquidos aflojan la mucosidad y alivian la garganta.'},opt:{pain:'Buen extra si tiene dolor de cuerpo.'},
   no:{antibiotic:'¡Los antibióticos no matan virus! Usarlos cuando no hacen falta ayuda a que las bacterias se vuelvan resistentes.',doctor:'Un resfriado leve suele curarse en casa.'},
-  why:'Los resfriados son causados por virus. No hay cura, pero la mayoría mejora en una semana más o menos. Ni siquiera los mocos verdes o amarillos significan que necesites antibióticos.'},
+  why:'Los resfriados son causados por virus. No hay cura, pero la mayoría mejora en una semana más o menos, aunque la tos puede durar 2 semanas. Ni siquiera los mocos verdes o amarillos significan que necesites antibióticos.'},
  {id:'asthma',r:'lung',n:'Ataque de asma',d:'Le silba el pecho y lo siente apretado después de correr con aire frío. Tiene asma.',k:'swell',x:181,y:160,hr:120,steps:[['inhaler','rest']],
   say:{inhaler:'La medicina relajó los músculos que apretaban las vías respiratorias.',rest:'Sentarse derecho facilita la respiración.'},opt:{call:'Buena decisión si le cuesta mucho respirar. Alguien puede llamar mientras usas el inhalador.'},
   no:{anti:'Demasiado lento, y no abre las vías respiratorias. ¿Qué llevan consigo las personas con asma?',antibiotic:'Esto no es una infección.'},
@@ -267,7 +274,7 @@ const CASES=[
  {id:'burn',r:'arm',n:'Quemadura pequeña',d:'Tocó una sartén caliente. Tiene una zona roja y adolorida del tamaño de una moneda, sin ampolla.',k:'swell',s:9,x:52,y:300,hr:90,steps:[['wash'],['bandage']],
   say:{wash:'El agua fresca corriente se llevó el calor de la piel.',bandage:'Una cubierta limpia y floja la protege.'},opt:{pain:'Buen extra para el ardor.'},
   no:{ice:'¡Hielo no! Puede dañar la piel que ya está quemada. Usa algo fresco, no helado.',oint:'Primero enfríala. La pomada puede atrapar el calor.',bandage:'¡Pronto! Primero saca el calor.'},
-  why:'La piel se sigue quemando después de soltar la sartén, así que enfríala con agua corriente de 10 a 20 minutos. Las quemaduras grandes, profundas o con ampollas, o en la cara o las manos, necesitan un médico.'},
+  why:'La piel se sigue quemando después de soltar la sartén, así que enfríala con agua corriente unos 20 minutos. Las quemaduras grandes, profundas o con ampollas, o en la cara o las manos, necesitan un médico.'},
  {id:'heartburn',r:'belly',n:'Acidez',d:'Un adulto siente ardor después de comer pizza picante. Empeora al acostarse.',k:'swell',x:150,y:232,hr:78,steps:[['antacid']],
   say:{antacid:'El antiácido neutralizó el ácido. Eso es química: ¡una base cancela a un ácido!'},opt:{drink:'Unos sorbos pueden bajar el ácido.'},
   no:{rest:'Acostarse deja subir más ácido. ¡Mejor en posición vertical!',aspirin:'La aspirina puede irritar el estómago y empeorar esto.'},
@@ -278,8 +285,8 @@ const CASES=[
   why:'El cerebro funciona sobre todo con azúcar. La regla 15-15: unos 15 gramos de azúcar rápida, esperar 15 minutos, volver a medir y repetir si sigue baja. Si alguien se desmaya, no le pongas nada en la boca y llama al 911.'},
  {id:'ivy',r:'leg',n:'Hiedra venenosa',d:'Caminó entre plantas de tres hojas. Ahora tiene un sarpullido en rayas que pica.',k:'swell',x:118,y:470,hr:80,steps:[['wash'],['hydro']],
   say:{wash:'Ya no queda aceite de la planta en la piel.',hydro:'La crema calma la inflamación de la piel.'},opt:{ice:'¡Buen extra! Los paños frescos alivian la picazón.'},
-  no:{anti:'¡Sorpresa! Este sarpullido no lo causa la histamina, así que los antihistamínicos no lo curan. ¿Qué se pone en la piel?',antibiotic:'Esto es una reacción al aceite de una planta, no una infección.',hydro:'¡Pronto! Primero quita el aceite de la planta que quede.'},
-  why:'Un aceite llamado urushiol activa las células inmunitarias de la piel horas o días después de tocar la planta. La primera vez puede tardar de 2 a 3 semanas. Lava también tu ropa, porque el aceite se queda pegado.'},
+  no:{anti:'¡Sorpresa! Este sarpullido no lo causa la histamina, así que los antihistamínicos pueden aliviar la picazón, pero no lo curan. ¿Qué se pone en la piel?',antibiotic:'Esto es una reacción al aceite de una planta, no una infección.',hydro:'¡Pronto! Primero quita el aceite de la planta que quede.'},
+  why:'Un aceite llamado urushiol activa las células inmunitarias de la piel y el sarpullido suele empezar de 8 a 48 horas después de tocar la planta. Lava también tu ropa, porque el aceite se queda pegado.'},
  {id:'orapp',r:'or',n:'Sacar un apéndice',d:'El estudio mostró apendicitis. El equipo de cirugía usará una cámara diminuta.',k:'swell',x:125,y:274,hr:85,steps:[['sleep'],['clean'],['timeout'],['scalpel'],['camera'],['clip'],['remove'],['suture']],
   say:{sleep:'Está durmiendo y no siente nada. El anestesiólogo vigila cada respiración.',clean:'El antiséptico mató los gérmenes de la piel.',timeout:'Paciente correcto, cirugía correcta, lugar correcto. Todos están de acuerdo.',scalpel:'Hiciste uno de tres cortes diminutos.',camera:'La pantalla muestra un apéndice rojo e hinchado.',clip:'La base está sellada para que nada se escape.',remove:'El apéndice salió, sellado en una bolsita.',suture:'Todo cerrado. Quizás vuelva a casa en un día más o menos.'},
   no:{remove:'¡Todavía no! Sigue el orden: verlo, sellarlo y después sacarlo.',clip:'No puedes sellar lo que no ves. Primero llega hasta él.'},
@@ -289,7 +296,7 @@ const CASES=[
   no:{plate:'Primero alinea los pedazos, o sanará chueco.',suture:'¡Todavía no! Asegúrate de que la reparación esté terminada y revisada.',numb:'Es una operación grande. Necesita anestesia general.'},
   why:'La placa no cura el hueso. Lo mantiene quieto mientras las células óseas lo reconstruyen durante varios meses. Muchas placas se quedan para siempre.'},
  {id:'orpace',r:'or',n:'Poner un marcapasos',d:'Una persona mayor tiene el pulso muy lento y se desmaya a cada rato. Estará con sueño, pero no dormida del todo.',k:'heart',x:150,y:166,hr:38,hr2:70,steps:[['numb','clean'],['timeout'],['scalpel'],['pace'],['suture']],
-  say:{numb:'La piel debajo de la clavícula está dormida.',clean:'La piel está libre de gérmenes.',timeout:'Paciente correcto, aparato correcto, lado correcto.',scalpel:'Hiciste un bolsillito debajo de la piel.',pace:'Guiaste un cable por una vena hasta el corazón. ¡Ya late a un ritmo constante!',suture:'Todo cerrado. La batería suele durar de 5 a 15 años.'},
+  say:{numb:'La piel debajo de la clavícula está dormida.',clean:'La piel está libre de gérmenes.',timeout:'Paciente correcto, aparato correcto, lado correcto.',scalpel:'Hiciste un bolsillito debajo de la piel.',pace:'Guiaste un cable por una vena hasta el corazón. ¡Ya late a un ritmo constante!',suture:'Todo cerrado. La batería suele durar de 10 a 15 años.'},
   no:{sleep:'La mayoría de los marcapasos no necesitan anestesia general. Mejor duerme solo la zona.'},
   why:'El corazón tiene su propio marcapasos natural, llamado nódulo sinusal. Cuando sus señales son demasiado lentas, este aparato envía pequeños pulsos eléctricos para mantener el ritmo.'},
  {id:'ormole',r:'or',n:'Quitar un lunar que cambia',d:'Un lunar del brazo tiene bordes irregulares y varios colores, y ha estado creciendo.',k:'swell',s:7,x:62,y:200,hr:80,steps:[['numb','clean'],['timeout'],['scalpel'],['suture','lab']],
@@ -311,13 +318,49 @@ const CASES=[
  {id:'rknee',r:'rad',n:'La rodilla hizo pop',d:'Cayó mal jugando fútbol. La rodilla se hinchó y se siente inestable. Los rayos X no mostraron huesos rotos.',hr:85,img:'knee',zone:4,steps:[['mri'],['find']],
   say:{mri:'Hizo ruido y tardó unos 30 minutos, pero no hubo radiación.',find:'¡Lo encontraste! La banda oscura tiene un hueco. Es un ligamento roto, el ligamento cruzado anterior (LCA).'},no:{xray:'Ya le hicieron unos. Los rayos X no muestran ligamentos.',ct:'La tomografía es excelente para los huesos, pero otro estudio muestra mejor los ligamentos.',ultra:'Este ligamento está demasiado adentro de la rodilla para verlo bien con sonido.'},
   why:'La resonancia usa un imán potente y ondas de radio para mostrar los tejidos blandos. El LCA evita que la tibia se deslice hacia adelante.'},
- {id:'rgall',r:'rad',n:'Dolor tras comida grasosa',d:'Un adulto siente un dolor agudo arriba a la derecha del abdomen después de comidas grasosas.',hr:95,img:'gall',zone:3,steps:[['ultra'],['find']],
+ {id:'rgall',r:'rad',n:'Dolor tras una comida abundante',d:'Un adulto siente un dolor agudo arriba a la derecha del abdomen después de comidas abundantes.',hr:95,img:'gall',zone:3,steps:[['ultra'],['find']],
   say:{ultra:'Gel en la barriga y listo: imagen en vivo.',find:'¡Los encontraste! Esos puntos brillantes con sombras oscuras son cálculos biliares (piedras en la vesícula).'},no:{xray:'La mayoría de los cálculos biliares no se ven con rayos X.',ct:'Una tomografía puede no detectar algunos cálculos, y usa radiación. Prueba otro estudio.',mri:'Podría funcionar, pero lo normal es empezar con un estudio más rápido y barato.'},
-  why:'El ultrasonido usa ecos, como un murciélago. Las piedras hacen rebotar el sonido y dejan una sombra detrás. No usa radiación, así que también sirve para ver a los bebés antes de nacer.'}];
-const REGIONS={head:'Cabeza',eye:'Ojos y oídos',mouth:'Boca y garganta',lung:'Pulmones',heart:'Corazón',arm:'Brazos',belly:'Barriga',leg:'Piernas',or:'Quirófano',rad:'Radiología'};
-const roomOf=r=>r==='or'||r==='rad'?r:'aid';
+  why:'El ultrasonido usa ecos, como un murciélago. Las piedras hacen rebotar el sonido y dejan una sombra detrás. No usa radiación, así que también sirve para ver a los bebés antes de nacer.'},
+ {id:'wheart',r:'wom',n:'Más que un malestar estomacal',d:'De repente, a una abuela le falta el aire y tiene náuseas. Siente presión en el pecho y le duele la mandíbula.',k:'heart',x:150,y:166,hr:112,hr2:90,steps:[['call'],['aspirin','rest']],
+  say:{call:'La ambulancia viene en camino. Hizo bien en no esperar.',aspirin:'No tiene alergia a la aspirina, así que masticó una. Evita que el coágulo crezca.',rest:'Sentarse con calma hace que el corazón no tenga que trabajar tanto.'},
+  no:{rest:'Descansar ayuda, pero primero pide ayuda. Cada minuto cuenta.',aspirin:'Buena idea, pero primero pide ayuda.',doctor:'Una cita en el consultorio es demasiado lenta. ¡Podría ser un infarto!',drink:'No es un simple malestar estomacal. Fíjate en todos los síntomas juntos.',pain:'No tapes estos síntomas. Son señales de alerta.'},
+  why:'Esto es un infarto. El dolor o la presión en el pecho es la señal más común en todas las personas, pero las mujeres tienen más probabilidad de sentir también falta de aire, náuseas, cansancio inusual, o dolor en la mandíbula o la espalda. Algunas no sienten dolor de pecho. Aquí la aspirina es solo para adultos, y solo si no tienen alergia y ningún médico les ha dicho que la eviten.'},
+ {id:'bones',r:'wom',n:'Un hueso que se rompió muy fácil',d:'Una mujer de 68 años se rompió la muñeca en una caída pequeña. Ya tiene el yeso, pero ¿por qué se rompió tan fácil?',hr:78,steps:[['dexa'],['calcium','strong']],
+  say:{dexa:'Estos rayos X especiales midieron sus huesos. Se han vuelto delgados: eso se llama osteoporosis.',calcium:'Los huesos se construyen con calcio, y la vitamina D ayuda al cuerpo a absorberlo.',strong:'Cuando los músculos jalan los huesos, les avisan que se mantengan fuertes. El buen equilibrio también evita caídas.'},opt:{doctor:'¡Buen extra! Su médico pide el estudio y prepara un plan.',daily:'¡Buen extra! Algunas personas también necesitan una medicina que protege los huesos.'},
+  no:{calcium:'Buena idea, pero primero averigua qué tan fuertes están sus huesos.',strong:'Buena idea, pero primero averigua qué tan fuertes están sus huesos.',pain:'Puede aliviar el dolor, pero no explica la fractura.'},
+  why:'El hueso está vivo y se reconstruye todo el tiempo. Al envejecer, se puede perder hueso más rápido de lo que se forma. Es mucho más común en las mujeres, por eso los médicos recomiendan un estudio de los huesos a los 65 años. La mayor parte del hueso se forma cuando eres joven, así que ¡sigue corriendo, saltando y comiendo alimentos con calcio!'},
+ {id:'lupus',r:'wom',n:'Cansancio, dolor y sarpullido con el sol',d:'Una mujer de 28 años lleva meses cansada. Le duelen las articulaciones, y con el sol le sale un sarpullido en forma de mariposa en las mejillas y la nariz.',k:'rash',x:150,y:76,hr:86,steps:[['doctor'],['test'],['daily','sun']],
+  say:{doctor:'El médico juntó las pistas: piel, articulaciones y cansancio.',test:'Su sangre tiene anticuerpos que atacan a su propio cuerpo. Es lupus.',daily:'Esta medicina calma al sistema inmunitario. La toma como se la recetaron.',sun:'Un sombrero y protector solar ayudan a prevenir los brotes.'},opt:{rest:'¡Buen extra! El reposo ayuda en los días difíciles.'},
+  no:{antibiotic:'Esto no es una infección. ¿Y si el confundido es el propio sistema inmunitario?',test:'¡Bien pensado! Primero ve al médico, que decide qué análisis hacer.',sun:'¡Eso ayudará! Primero averigua qué está pasando.'},
+  why:'El sistema inmunitario debe combatir gérmenes. En el lupus, ataca por error partes sanas del cuerpo. Eso se llama enfermedad autoinmune, y no se contagia. Unos 9 de cada 10 adultos con lupus son mujeres, y la ciencia todavía investiga por qué.'},
+ {id:'thyroid',r:'wom',n:'Siempre con frío y cansancio',d:'Una mujer de 45 años usa suéter en verano. Está cansada, tiene la piel seca y su corazón late despacio.',hr:52,hr2:70,steps:[['doctor'],['test'],['daily']],
+  say:{doctor:'El médico le revisó el cuello y notó una glándula un poco hinchada.',test:'El análisis de sangre muestra que su tiroides trabaja demasiado lento.',daily:'Una pastillita al día repone la hormona que falta. Se sentirá mejor en las próximas semanas.'},opt:{rest:'Buen extra, pero está cansada aunque duerma bien.'},
+  no:{test:'¡Bien pensado! Primero ve al médico, que decide qué análisis hacer.',daily:'¿Cuál pastilla? Primero averigua qué pasa.',iron:'La falta de hierro también cansa, pero adivinar es arriesgado. Primero averígualo.'},
+  why:'La tiroides es una glándula en forma de mariposa que está en el cuello. Su hormona marca la velocidad de todo el cuerpo, como un acelerador. Muchas veces el sistema inmunitario la ha dañado por error. Las mujeres tienen mucha más probabilidad que los hombres de tener este problema, llamado hipotiroidismo.'},
+ {id:'hot',r:'wom',n:'Una ola de calor por dentro',d:'De repente, una mujer de 52 años siente mucho calor. Tiene la cara roja y suda, pero el cuarto está fresco. Se le pasa en unos minutos y le ocurre casi todos los días.',k:'flush',x:150,y:76,hr:92,hr2:76,steps:[['cool','drink']],
+  say:{cool:'Un abanico y ropa ligera en capas la ayudan a refrescarse.',drink:'El agua fresca se siente muy bien.'},opt:{doctor:'¡Buen extra! Los médicos tienen tratamientos si los sofocos no la dejan dormir o le complican el día.',rest:'¡Buen extra! Respirar lento y profundo puede ayudar.'},
+  no:{antibiotic:'Esto no es fiebre ni una infección.',call:'Los sofocos no son una emergencia. El dolor de pecho, los desmayos o la dificultad para respirar sí lo serían.',pain:'No tiene fiebre. Solo tiene muy sensible su termostato interno.'},
+  why:'Caso con trampa: esto es un sofoco (bochorno), una parte normal de envejecer. Alrededor de los 50 años, las mujeres tienen un cambio de hormonas llamado menopausia. El cerebro tiene un termostato. Los médicos creen que el cambio lo vuelve muy sensible, así que intenta enfriar el cuerpo cuando no hace falta. Unas 3 de cada 4 mujeres o más tienen sofocos.'},
+ {id:'uti',r:'wom',n:'Infección de la vejiga',d:'Le arde al orinar y siente que tiene que ir al baño cada pocos minutos.',hr:86,steps:[['doctor'],['test'],['antibiotic']],
+  say:{doctor:'El médico preguntó por sus síntomas y revisó si tenía fiebre.',test:'El análisis de orina encontró bacterias.',antibiotic:'El médico lo recetó. Tomará todas las dosis como le indicaron.'},opt:{drink:'¡Buen extra! El agua ayuda a limpiar la vejiga.',pain:'Buen extra para las molestias.'},
+  no:{antibiotic:'Quizás, pero primero un médico tiene que averiguar si la causa son bacterias.',test:'¡Bien pensado! Primero ve al médico, que pedirá el análisis.'},
+  why:'La vejiga guarda la orina. Cuando entran bacterias y se multiplican, se irrita. Es una infección urinaria. Le puede pasar a cualquiera, pero es más común en mujeres y niñas. La fiebre o el dolor de espalda pueden indicar que la infección llegó a los riñones: hay que ir al médico de inmediato.'},
+ {id:'preiron',r:'wom',n:'Embarazada y agotada',d:'Tiene 26 semanas de embarazo. Está pálida, muy cansada y se queda sin aire en las escaleras.',hr:104,hr2:86,steps:[['doctor'],['test'],['iron']],
+  say:{doctor:'El médico la revisó a ella y al bebé. El bebé está bien.',test:'El análisis de sangre muestra poco hierro.',iron:'El hierro ayuda a su cuerpo a fabricar más glóbulos rojos.'},opt:{rest:'¡Buen extra! Formar un bebé es mucho trabajo.'},
+  no:{iron:'¡Buena suposición! Pero primero un análisis debe mostrar que de verdad falta hierro.',test:'¡Bien pensado! Primero ve al médico, que decide qué análisis hacer.'},
+  why:'Los glóbulos rojos llevan oxígeno, y para eso necesitan hierro. Durante el embarazo el cuerpo produce mucha más sangre, así que necesita más hierro. Si no hay suficiente, hay menos oxígeno para repartir. Eso se llama anemia. Los frijoles, la carne y las verduras de hoja verde tienen hierro.'},
+ {id:'prebp',r:'wom',n:'Fuerte dolor de cabeza al final del embarazo',d:'Tiene 34 semanas de embarazo. Tiene un dolor de cabeza terrible, ve manchas, y tiene hinchadas la cara y las manos.',k:'swell',x:150,y:42,hr:100,hr2:84,steps:[['bp','call']],
+  say:{bp:'Es de 168/112 mmHg, peligrosamente alta.',call:'La ayuda viene en camino. El hospital puede protegerlos a ella y al bebé.'},
+  no:{pain:'No es un dolor de cabeza cualquiera. Taparlo podría ser peligroso.',rest:'Descansar no basta. ¡Son señales de alerta!',doctor:'No puede esperar a una consulta. Necesita atención de emergencia ahora.',drink:'El agua no arregla esto. Fíjate en todos los síntomas juntos.'},
+  why:'Esto es preeclampsia: presión arterial muy alta que puede aparecer en la segunda mitad del embarazo. Puede dañar a la madre y al bebé, pero los hospitales saben tratarla. En el embarazo, un dolor de cabeza fuerte, cambios en la vista o hinchazón repentina significan que hay que buscar ayuda médica de inmediato.'},
+ {id:'baby',r:'wom',n:'Saluda al bebé',d:'Tiene 20 semanas de embarazo y viene a un chequeo. ¡Todos quieren ver al bebé!',hr:84,img:'baby',zone:4,q:'Encuentra el latido: toca el cuadro donde parpadea un corazoncito.',m:'¡Ahí no! Busca algo pequeño que parpadea dentro del pecho.',steps:[['ultra'],['find']],
+  say:{ultra:'Gel en la barriga y listo: ¡imagen en vivo!',find:'¡Lo encontraste! El corazoncito late a 145 latidos/min, un ritmo sano.'},opt:{doctor:'¡Bien! Su médico también verá las imágenes.'},
+  why:'El ultrasonido envía ondas de sonido al cuerpo y convierte los ecos en una imagen. No usa rayos X. ¡El corazón de un bebé late mucho más rápido que el tuyo! Este estudio revisa que el bebé esté creciendo bien.'}];
+const REGIONS={head:'Cabeza',eye:'Ojos y oídos',mouth:'Boca y garganta',lung:'Pulmones',heart:'Corazón',arm:'Brazos',belly:'Barriga',leg:'Piernas',or:'Quirófano',rad:'Radiología',wom:'Salud de la mujer'};
+const roomOf=r=>r==='or'||r==='rad'||r==='wom'?r:'aid';
 const chest='<ellipse cx="160" cy="105" rx="120" ry="100" fill="#59656b"/><ellipse cx="98" cy="105" rx="45" ry="72" fill="#1b2327"/><ellipse cx="224" cy="105" rx="45" ry="72" fill="#1b2327"/><path d="M150 100 Q190 105 192 150 Q165 165 140 150Z" fill="#a9b4b9"/><rect x="152" y="5" width="16" height="190" fill="#aeb9be" opacity=".8"/>'+[40,62,84,106,128,150].map(y=>`<path d="M150 ${y} Q90 ${y-22} 54 ${y+18} M170 ${y} Q230 ${y-22} 267 ${y+18}" fill="none" stroke="#c4ced2" stroke-width="5" opacity=".45"/>`).join('');
 const SCANS={
+ baby:'<path d="M145 5 H175 L310 185 Q160 215 10 185Z" fill="#59646a"/><ellipse cx="163" cy="112" rx="112" ry="72" fill="#0c1114"/><path d="M172 96 C176 70 200 78 204 60 S226 54 232 62" fill="none" stroke="#8b979c" stroke-width="5" stroke-linecap="round"/><g fill="none" stroke="#c9d2d6" stroke-linecap="round" stroke-linejoin="round"><path d="M190 122 L212 88 L234 122 L246 114" stroke-width="17"/><path d="M118 112 L140 114" stroke-width="26"/></g><ellipse cx="160" cy="120" rx="44" ry="27" fill="#c9d2d6"/><circle cx="92" cy="104" r="33" fill="#c9d2d6"/><path d="M88 74 Q93 62 99 73Z" fill="#c9d2d6"/><path d="M76 84 Q81 90 86 83 M104 82 Q111 81 113 88" fill="none" stroke="#59646a" stroke-width="3" stroke-linecap="round"/><circle cx="86" cy="112" r="6" fill="none" stroke="#9aa6ab" stroke-width="3"/><path d="M142 108 L136 80 L120 70" fill="none" stroke="#aab5ba" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path class="glow" transform="translate(150 126) scale(.6)" d="M0 16 C-28 -4 -12 -20 0 -7 C12 -20 28 -4 0 16Z" fill="#c8323c"/>',
  arm:'<rect x="0" y="35" width="321" height="125" rx="50" fill="#2c363b"/><path d="M8 60 L152 66 L160 74 L151 83 L8 80Z" fill="#dfe6e8"/><path d="M163 70 L238 60 Q250 72 238 90 L159 87 L168 79Z" fill="#dfe6e8"/><path d="M8 112 L232 116 Q242 126 232 136 L8 132Z" fill="#dfe6e8"/><g fill="#cfd8db"><circle cx="258" cy="74" r="10"/><circle cx="257" cy="98" r="10"/><circle cx="257" cy="121" r="9"/><rect x="272" y="60" width="44" height="10" rx="5"/><rect x="272" y="80" width="46" height="10" rx="5"/><rect x="272" y="104" width="46" height="10" rx="5"/><rect x="272" y="126" width="42" height="10" rx="5"/></g>',
  battery:chest+'<circle cx="160" cy="52" r="21" fill="#fff"/><circle cx="160" cy="52" r="16" fill="none" stroke="#7d898e" stroke-width="3"/>',
  lungs:chest+'<g fill="#e6ecee"><circle cx="242" cy="140" r="17" opacity=".75"/><circle cx="233" cy="152" r="14" opacity=".65"/><circle cx="250" cy="126" r="11" opacity=".55"/></g>',
@@ -386,26 +429,88 @@ rbat 2 short black 1
 rpneu 0 bun gray 2 g
 rhead 3 buzz black 3
 rknee 4 long black 1
-rgall 2 short brown 0 g`.split('\n').map(l=>{const [id,...a]=l.split(' ');return [id,a]}));
+rgall 2 short brown 0 g
+wheart 0 bun gray 3
+bones 1 short gray 2 g
+lupus 3 long black 1
+thyroid 4 long black 0
+hot 1 pony brown 3
+uti 5 long black 2
+preiron 0 pony auburn 1
+prebp 5 bun black 0
+baby 2 long black 2`.split('\n').map(l=>{const [id,...a]=l.split(' ');return [id,a]}));
 let cast=0;
 function dress([skin,style,hair,shirt,extra]){const root=document.documentElement.style,set=(n,v)=>$('#body').style.setProperty('--'+n,v),tone=SKINS[skin];
   set('skin',tone[0]);set('edge',tone[1]);set('cloth',SHIRTS[shirt][0]);set('seam',SHIRTS[shirt][1]);set('hair',HAIRS[hair]);set('lip',skin>3?'#e8a598':'#7a3b32');
   root.setProperty('--op',tone[0]);root.setProperty('--guide',skin>2?'#ffffff':'#16323f');
   $('#hairback').setAttribute('d',STYLES[style][0]);$('#hairfront').setAttribute('d',STYLES[style][1]);$('#glasses').style.display=extra==='g'?'':'none';
   $('#pants').setAttribute('d',extra==='s'?'M103 306 H197 L214 398 Q150 410 86 398Z':'M103 306 H197 L202 390 H156 L150 344 L144 390 H98Z')}
-const MAX=CASES.length*3;
+/* Where each case was checked: [page title, book, link]. All free to read; checked December 2026. */
+const SRC={"nose": [["Nosebleeds", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/ear-nose-and-throat-disorders/symptoms-of-nose-and-throat-disorders/nosebleeds"]],
+ "conc": [["Concussion", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/head-injuries/concussion"], ["Sports-Related Concussion", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/head-injuries/sports-related-concussion"]],
+ "ana": [["Anaphylaxis", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/immunology-allergic-disorders/allergic-autoimmune-and-other-hypersensitivity-disorders/anaphylaxis"]],
+ "arrest": [["Cardiopulmonary Resuscitation (CPR) in Adults", "MSD Manual Professional Edition", "https://www.msdmanuals.com/professional/critical-care-medicine/cardiac-arrest-and-cardiopulmonary-resuscitation-cpr/cardiopulmonary-resuscitation-cpr-in-adults"]],
+ "mi": [["Acute Coronary Syndromes", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/heart-and-blood-vessel-disorders/coronary-artery-disease/acute-coronary-syndromes-heart-attack-myocardial-infarction-unstable-angina"]],
+ "race": [["19.4 Cardiac Physiology", "OpenStax Anatomy and Physiology 2e", "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"]],
+ "bee": [["Bee, Wasp, Hornet, and Ant Stings", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/bites-and-stings/bee-wasp-hornet-and-ant-stings"]],
+ "cut": [["First Aid for Cuts, Scrapes, and Wounds", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/first-aid/first-aid-for-cuts-scrapes-and-wounds"], ["18.5 Hemostasis", "OpenStax Anatomy and Physiology 2e", "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis"]],
+ "wrist": [["Wrist Fractures", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/fractures/wrist-fractures"], ["6.5 Fractures: Bone Repair", "OpenStax Anatomy and Physiology 2e", "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-5-fractures-bone-repair"]],
+ "hives": [["Hives", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/skin-disorders/itching-and-dermatitis/hives"]],
+ "bug": [["Gastroenteritis in Children", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/children-s-health-issues/gastrointestinal-disorders-in-children/gastroenteritis-in-children"]],
+ "app": [["Appendicitis", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/gastrointestinal-disorders/acute-abdomen-and-surgical-gastroenterology/appendicitis"]],
+ "knee": [["First Aid for Cuts, Scrapes, and Wounds", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/first-aid/first-aid-for-cuts-scrapes-and-wounds"]],
+ "ankle": [["Ankle Sprains", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/injuries-poisoning/sprains-and-other-soft-tissue-injuries/ankle-sprains"]],
+ "thigh": [["First Aid for Cuts, Scrapes, and Wounds", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/first-aid/first-aid-for-cuts-scrapes-and-wounds"]],
+ "flu": [["Influenza (Flu)", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/infections/respiratory-virus-infections/influenza-flu"]],
+ "splash": [["Burns to the Eye", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/eye-injuries/burns-to-the-eye"]],
+ "pollen": [["Allergic Conjunctivitis", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/eye-disorders/conjunctival-and-scleral-disorders/allergic-conjunctivitis"]],
+ "ear": [["Otitis Media (Acute)", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/middle-ear-and-tympanic-membrane-disorders/otitis-media-acute"]],
+ "tooth": [["Fractured, Loosened, or Knocked-Out Teeth", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/mouth-and-dental-disorders/urgent-dental-problems/fractured-loosened-or-knocked-out-teeth"]],
+ "strep": [["Tonsillopharyngitis", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/ear-nose-and-throat-disorders/oral-and-pharyngeal-disorders/tonsillopharyngitis"]],
+ "cold": [["Common Cold", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/infections/respiratory-virus-infections/common-cold"]],
+ "asthma": [["Asthma", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/lung-and-airway-disorders/asthma/asthma"]],
+ "choke": [["How To Do Abdominal Thrusts and Back Blows in the Conscious Adult or Child Who Is Choking", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/critical-care-medicine/how-to-do-basic-airway-procedures/how-to-do-abdominal-thrusts-and-back-blows-in-the-conscious-adult-or-child-who-is-choking"]],
+ "pneu": [["Community-Acquired Pneumonia", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/pulmonary-disorders/pneumonia/community-acquired-pneumonia"], ["Overview of Pneumonia", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/lung-and-airway-disorders/pneumonia/overview-of-pneumonia"]],
+ "burn": [["Burns", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/injuries-poisoning/burns/burns"]],
+ "heartburn": [["Gastroesophageal Reflux Disease (GERD)", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/digestive-disorders/esophageal-and-swallowing-disorders/gastroesophageal-reflux-disease-gerd"], ["Medications for the Treatment of Gastric Acidity", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/gastrointestinal-disorders/gastritis-and-peptic-ulcer-disease/drug-treatment-of-gastric-acidity"]],
+ "sugar": [["Hypoglycemia", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/endocrine-and-metabolic-disorders/diabetes-mellitus-and-hypoglycemia/hypoglycemia"]],
+ "ivy": [["Poison Ivy", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/skin-disorders/itching-and-dermatitis/poison-ivy"]],
+ "orapp": [["Appendicitis", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/gastrointestinal-disorders/acute-abdomen-and-surgical-gastroenterology/appendicitis"], ["Surgery", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/special-subjects/surgery/surgery"]],
+ "orbone": [["Leg Fractures", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/fractures/leg-fractures"], ["6.5 Fractures: Bone Repair", "OpenStax Anatomy and Physiology 2e", "https://openstax.org/books/anatomy-and-physiology-2e/pages/6-5-fractures-bone-repair"]],
+ "orpace": [["Artificial Pacemakers", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/heart-and-blood-vessel-disorders/abnormal-heart-rhythms/artificial-pacemakers"]],
+ "ormole": [["Melanoma", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/oncology/cancers-of-the-skin/melanoma"]],
+ "rarm": [["Conventional Radiography", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/special-subjects/principles-of-radiologic-imaging/conventional-radiography"]],
+ "rbat": [["Disk Battery Ingestion", "StatPearls, NCBI Bookshelf", "https://www.ncbi.nlm.nih.gov/books/NBK470298/"]],
+ "rpneu": [["Conventional Radiography", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/special-subjects/principles-of-radiologic-imaging/conventional-radiography"], ["Community-Acquired Pneumonia", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/pulmonary-disorders/pneumonia/community-acquired-pneumonia"]],
+ "rhead": [["Traumatic Brain Injury (TBI)", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/injuries-poisoning/traumatic-brain-injury-tbi/traumatic-brain-injury-tbi"], ["Computed Tomography (CT)", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/special-subjects/common-imaging-tests/computed-tomography-ct"]],
+ "rknee": [["Knee Sprains and Related Injuries", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/injuries-and-poisoning/sprains-and-other-soft-tissue-injuries/knee-sprains-and-related-injuries"], ["Magnetic Resonance Imaging (MRI)", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/special-subjects/common-imaging-tests/magnetic-resonance-imaging-mri"]],
+ "rgall": [["Gallstones", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/liver-and-gallbladder-disorders/gallbladder-and-bile-duct-disorders/gallstones"], ["Ultrasound", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/special-subjects/common-imaging-tests/ultrasonography"]],
+ "wheart": [["Acute Coronary Syndromes", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/heart-and-blood-vessel-disorders/coronary-artery-disease/acute-coronary-syndromes-heart-attack-myocardial-infarction-unstable-angina"]],
+ "bones": [["Osteoporosis", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/musculoskeletal-and-connective-tissue-disorders/osteoporosis/osteoporosis"]],
+ "lupus": [["Systemic Lupus Erythematosus (SLE)", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/bone-joint-and-muscle-disorders/systemic-rheumatic-diseases/systemic-lupus-erythematosus-sle"]],
+ "thyroid": [["Hypothyroidism", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/hormonal-and-metabolic-disorders/thyroid-gland-disorders/hypothyroidism"], ["Hashimoto Thyroiditis", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/endocrine-and-metabolic-disorders/thyroid-disorders/hashimoto-thyroiditis"]],
+ "hot": [["Menopause", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/women-s-health-issues/menopause/menopause"]],
+ "uti": [["Bladder Infection", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/kidney-and-urinary-tract-disorders/urinary-tract-infections-utis/bladder-infection"], ["Kidney Infection", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/kidney-and-urinary-tract-disorders/urinary-tract-infections-utis/kidney-infection"]],
+ "preiron": [["Anemia During Pregnancy", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/women-s-health-issues/normal-pregnancy/anemia-during-pregnancy"]],
+ "prebp": [["Preeclampsia and Eclampsia", "Merck Manual Professional Edition", "https://www.merckmanuals.com/professional/gynecology-and-obstetrics/antenatal-complications/preeclampsia-and-eclampsia"]],
+ "baby": [["13.2 Prenatal Testing during the Second Trimester", "OpenStax Maternal Newborn Nursing", "https://openstax.org/books/maternal-newborn-nursing/pages/13-2-prenatal-testing-during-the-second-trimester"], ["Ultrasound", "Merck Manual Consumer Version", "https://www.merckmanuals.com/home/special-subjects/common-imaging-tests/ultrasonography"]]};
+const MAX=CASES.length*5;
 let run=null,room='aid',region=null,cur=null,used=[],miss=0,heart=75,stopMini=null,tops=[],saveNote='';
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},fetchLocal=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 /* Scores: the launcher writes scores.json. If the page is opened directly, this browser remembers them. */
 const SERVER=false; // web version: scores stay in this browser
-const total=()=>Object.values(run.res).reduce((a,b)=>a+b,0),helped=()=>Object.values(run.res).filter(n=>n>0).length;
+const total=()=>Object.values(run.res).reduce((a,b)=>a+b,0),helped=()=>Object.keys(run.res).length;
 async function api(body){const r=await fetch('/api/scores',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw Error(d.error);return d}
-function keepBest(rows,b){const o=rows.find(r=>r.name.toLowerCase()===b.name.toLowerCase());if(!o)rows.push(b);else if(b.stars>o.stars)Object.assign(o,{stars:b.stars,helped:b.helped});return rows.sort((a,z)=>z.stars-a.stars)}
-async function loadTops(){if(!SERVER){tops=fetchLocal('bodyRescueScores')||[];return}try{tops=await api();saveNote=''}catch(e){saveNote='No se pudieron leer los puntajes de scores.json: '+e.message}}
-async function saveTop(){const b={name:run.name,stars:total(),helped:helped()};
-  if(!SERVER){tops=keepBest(fetchLocal('bodyRescueScores')||[],b);store('bodyRescueScores',tops);return}
+function keepBest(rows,b){const o=rows.find(r=>r.name.toLowerCase()===b.name.toLowerCase());if(!o)rows.push(b);else if(b.stars>o.stars)Object.assign(o,{stars:b.stars,helped:b.helped,of:5});return rows.sort((a,z)=>z.stars-a.stars)}
+async function loadTops(){if(!SERVER){tops=(fetchLocal('bodyRescueScores')||[]).map(newRow);return}try{tops=await api();saveNote=''}catch(e){saveNote='No se pudieron leer los puntajes de scores.json: '+e.message}}
+async function saveTop(){const b={name:run.name,stars:total(),helped:helped(),of:5};
+  if(!SERVER){tops=keepBest((fetchLocal('bodyRescueScores')||[]).map(newRow),b);store('bodyRescueScores',tops);return}
   try{tops=await api(b);saveNote=''}catch(e){saveNote='No se guardó el puntaje. ¿Sigue abierta la ventana del programa?'}score()}
-const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const stars=n=>`<span class="rate" role="img" aria-label="${n} de 5 estrellas"><i style="width:${n*20}%">★★★★★</i>★★★★★</span> <span aria-hidden="true">${n}/5</span>`;
+const earned=()=>Math.max(.5,5-miss*.5); // each wrong try or hint costs half a star; helping always earns at least half
+/* Scores saved before the 5-star update used 3 stars per patient, 1 lost per mistake. Convert them once. */
+const newRow=t=>t.of===5?t:{...t,stars:t.helped*5-(t.helped*3-t.stars)*.5,of:5};
+const newRun=r=>r.of===5?r:{name:r.name,of:5,miss:{},res:Object.fromEntries(Object.entries(r.res).map(([k,n])=>[k,5-(3-n)*.5]))};
 function score(){$('#score').textContent=run?`${run.name}: ${total()} de ${MAX} estrellas · ${helped()} de ${CASES.length} pacientes atendidos${saveNote?' · '+saveNote:''}`:''}
 function setHeart(h){heart=h;$('#hr').textContent=h?`♥ ${h} latidos/min`:'¡Sin pulso!';$('#hr').style.color=h?'':'#ff8a80'}
 function leave(){if(stopMini)stopMini();stopMini=null;cur=null;$('#mark').innerHTML='';setHeart(75);$('#mouth').setAttribute('d','M137 92 Q150 101 163 92')}
@@ -413,7 +518,7 @@ function light(){document.querySelectorAll('.region').forEach(g=>g.classList.tog
 const nextFace=()=>dress(LOOKS[CASES[cast++*7%CASES.length].id]);
 function askName(){leave();nextFace();region=null;light();
   panel.innerHTML='<h2>¿Quién juega?</h2><p>Tu mejor puntaje se guarda con tu nombre.</p><form><label>Nombre <input id="name" maxlength="24" autocomplete="off" required></label> <button class="btn">Empezar</button></form><p class="small"><b>Es solo un juego:</b> no es consejo médico ni un curso de primeros auxilios. En una emergencia real, busca a un adulto y llama al 911 (o al número de emergencias de tu país).</p><div id="list"></div>';
-  panel.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim().replace(/\s+/g,' ');if(!n)return;run={name:n,res:{}};store('bodyRescueRun',run);score();home()};
+  panel.querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim().replace(/\s+/g,' ');if(!n)return;run={name:n,of:5,res:{},miss:{}};store('bodyRescueRun',run);score();home()};
   $('#name').focus();loadTops().then(()=>{if($('#list'))$('#list').innerHTML=tops.length||saveNote?'<h2 style="margin-top:20px">Mejores puntajes</h2>'+topTable():''})}
 const topTable=()=>(saveNote?`<p>${esc(saveNote)}</p>`:'')+(tops.length?'<table><tr><th>Jugador</th><th>Mejor puntaje</th><th>Pacientes atendidos</th></tr>'+tops.slice(0,10).map(t=>`<tr><td>${esc(t.name)}</td><td>${+t.stars} estrellas</td><td>${+t.helped} pacientes</td></tr>`).join('')+'</table>':'<p>Todavía no hay puntajes. ¡Estrena la lista!</p>');
 async function showTops(){leave();region=null;light();await loadTops();
@@ -422,36 +527,38 @@ async function showTops(){leave();region=null;light();await loadTops();
 function home(){if(!run)return askName();leave();region=null;nextFace();if(room!=='aid')return openRegion(room);light();score();
   const all=CASES.every(c=>c.id in run.res);
   panel.innerHTML=(all?`<h2>¡Fin del turno, doc ${esc(run.name)}!</h2><p>Ganaste ${total()} de ${MAX} estrellas. Empieza un juego nuevo para superarlo, o repite cualquier paciente para practicar.</p>`
-  :'<h2>Tus pacientes te necesitan</h2><p>Toca el cuerpo o un botón de abajo. Elige las herramientas correctas en el orden correcto. Con 3 errores, tu residente a cargo toma el caso y recibes 0 estrellas por ese paciente.</p>')
+  :'<h2>Tus pacientes te necesitan</h2><p>Toca el cuerpo o un botón de abajo. Elige las herramientas correctas en el orden correcto. Cada paciente vale 5 estrellas. Cada intento equivocado lleva una ✕ y cuesta media estrella.</p>')
   +'<div class="areas">'+Object.keys(REGIONS).map(r=>{const c=CASES.filter(x=>x.r===r);return `<button class="case" data-g="${r}"><b>${REGIONS[r]}</b>${c.filter(x=>x.id in run.res).length} de ${c.length} pacientes listos</button>`}).join('')+'</div>';
   panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openRegion(b.dataset.g))}
 function openRegion(r){if(!run)return askName();leave();region=r;room=roomOf(r);light();score();
-  panel.innerHTML=`<h2>${REGIONS[r]}</h2><p>${r==='or'?'¡A lavarse las manos! Cada operación tiene un orden.':r==='rad'?'Elige el mejor estudio y luego encuentra el problema.':'¿A quién vas a ayudar?'}</p><div class="cases">`+CASES.filter(c=>c.r===r).map(c=>{const n=run.res[c.id];return `<button class="case" data-c="${c.id}">${n===undefined?'':`<span class="stars" aria-label="${n} de 3 estrellas">${stars(n)}</span>`}<b>${c.n}</b>${c.d}</button>`}).join('')+'</div><div class="row"><button class="btn alt" id="back">Todas las áreas</button></div>';
+  panel.innerHTML=`<h2>${REGIONS[r]}</h2><p>${r==='or'?'¡A lavarse las manos! Cada operación tiene un orden.':r==='rad'?'Elige el mejor estudio y luego encuentra el problema.':r==='wom'?'Algunos problemas de salud son más comunes en las mujeres, o se ven distintos en ellas.':'¿A quién vas a ayudar?'}</p><div class="cases">`+CASES.filter(c=>c.r===r).map(c=>{const n=run.res[c.id];return `<button class="case" data-c="${c.id}">${n===undefined?'':`<span class="stars">${stars(n)}</span>`}<b>${c.n}</b>${c.d}</button>`}).join('')+'</div><div class="row"><button class="btn alt" id="back">Todas las áreas</button></div>';
   panel.querySelectorAll('.case').forEach(b=>b.onclick=()=>openCase(b.dataset.c));$('#back').onclick=()=>{room='aid';home()}}
 function mark(fixed){const c=cur,m=$('#mark'),has=t=>used.includes(t),s=c.s||0;let h='';fixed=fixed||complete(c,used);
-  $('#mouth').setAttribute('d',fixed?'M137 92 Q150 101 163 92':'M137 97 Q150 88 163 97');
+  $('#mouth').setAttribute('d',fixed||c.id==='baby'?'M137 92 Q150 101 163 92':'M137 97 Q150 88 163 97');
   if(!c.k){m.innerHTML='';return}
   const covered=has('bandage')||has('tourniquet')||(has('gauze')&&c.r!=='head'&&c.r!=='mouth'),calm=fixed||(has('gauze')&&c.id!=='thigh');
   if(c.k==='blood'&&!calm)h+=`<circle cx="${c.x}" cy="${c.y}" r="${c.id==='nose'?3:s||8}" fill="#c8323c"/><circle class="drop" cx="${c.x-2}" cy="${c.y+5}" r="4" fill="#c8323c"/><circle class="drop b" cx="${c.x+3}" cy="${c.y+5}" r="4" fill="#c8323c"/>`;
   if(c.k==='swell'&&!fixed)h+=`<circle class="glow" cx="${c.x}" cy="${c.y}" r="${s||Math.max(8,15-used.length*2)}" fill="#e2453f" stroke="#fff" stroke-width="1.5" opacity=".8"/>`;
+  if(c.k==='rash'&&!fixed)h+='<path class="glow" d="M150 74 Q136 66 122 72 Q116 84 128 90 Q140 90 150 81 Q160 90 172 90 Q184 84 178 72 Q164 66 150 74Z" fill="#e2453f" stroke="#fff" opacity=".8"/>';
+  if(c.k==='flush'&&!fixed)h+='<g class="glow" fill="#e2453f" opacity=".7"><ellipse cx="126" cy="80" rx="10" ry="7"/><ellipse cx="174" cy="80" rx="10" ry="7"/></g><path class="drop" d="M184 40 q-5 8 0 11 q5 -3 0 -11Z" fill="#3d9bd1"/>';
   if(c.k==='heart')h+=`<path ${fixed?'':'class="glow"'} transform="translate(${c.x} ${c.y})" d="M0 16 C-28 -4 -12 -20 0 -7 C12 -20 28 -4 0 16Z" fill="${fixed?'#2B8A64':'#c8323c'}"/>`;
   if(covered)h+=`<rect x="${c.x-15}" y="${c.y-9}" width="30" height="18" rx="4" fill="#fffdf4" stroke="#9aa"/>`;
   if(has('tourniquet'))h+=`<rect x="${c.x-28}" y="${c.y-48}" width="50" height="9" rx="3" fill="#16323f"/>`;
   if(has('splint'))h+=`<rect x="${c.x-5}" y="${c.y-50}" width="10" height="72" rx="4" fill="#D6A419" stroke="#7b5c08" transform="rotate(-10 ${c.x} ${c.y})"/>`;
   if(has('scalpel')){const x=c.x,y=c.id==='orpace'?c.y-28:c.y;h+=`<path d="M${x-13} ${y}H${x+13}" stroke="#fff" stroke-width="5"/><path d="M${x-12} ${y}H${x+12}" stroke="#a3262f" stroke-width="3"/>`;if(has('suture'))h+=`<path d="M${x-8} ${y-5}v10M${x} ${y-5}v10M${x+8} ${y-5}v10" stroke="#176B91" stroke-width="2.5"/>`}
   m.innerHTML=h}
-function strikes(){$('#strikes').innerHTML=`<span aria-label="${miss} de 3 errores">${'✕'.repeat(miss)}<span style="color:#b9c8cf">${'✕'.repeat(3-miss)}</span></span>`;const h=$('#hint');if(h)h.disabled=miss>1}
-function openCase(id){leave();cur=CASES.find(c=>c.id===id);region=cur.r;room=roomOf(region);light();used=[];miss=0;setHeart(cur.hr);dress(LOOKS[id]);mark();
-  panel.innerHTML=`<div id="strikes"></div><h2>${cur.n}</h2><p>${cur.d}</p>${id in run.res?'<p class="small">Ronda de práctica: tus estrellas para este paciente ya están decididas.</p>':''}<div id="msg" role="status">${room==='rad'?'¿Qué estudio debes usar?':'¿Qué debes hacer primero?'}</div><div id="mini"></div><div id="tools">`+
+function strikes(){$('#strikes').innerHTML='Intentos equivocados: '+(miss?`<b role="img" aria-label="${miss}">${'✕'.repeat(miss)}</b>`:0)}
+function openCase(id){leave();cur=CASES.find(c=>c.id===id);region=cur.r;room=roomOf(region);light();used=[];miss=id in run.res?0:run.miss[id]||0;setHeart(cur.hr);dress(LOOKS[id]);mark();
+  panel.innerHTML=`<h2>${cur.n}</h2><p>${cur.d}</p><p id="strikes"></p>${id in run.res?'<p class="small">Ronda de práctica: tus estrellas para este paciente ya están decididas.</p>':''}<div id="msg" role="status">${room==='rad'?'¿Qué estudio debes usar?':'¿Qué debes hacer primero?'}</div><div id="mini"></div><div id="tools">`+
    TRAYS[room].map(([h,l])=>`<h3>${h}</h3><div class="tools">`+l.split(' ').map(k=>`<button class="tool" data-t="${k}"><span aria-hidden="true">${TOOLS[k][0]}</span>${TOOLS[k][1]}</button>`).join('')+'</div>').join('')+
-   '</div><div class="row"><button class="btn alt" id="hint">Pista (cuesta 1 error)</button><button class="btn alt" id="back">Volver</button></div>';
+   '</div><div class="row"><button class="btn alt" id="hint">Pista (cuesta media estrella)</button><button class="btn alt" id="back">Volver</button></div>';
   strikes();panel.querySelectorAll('.tool').forEach(b=>b.onclick=()=>pick(b.dataset.t));
   $('#hint').onclick=()=>{const g=cur.steps.find(s=>s.some(x=>!used.includes(x)));strike('Pista: prueba "'+TOOLS[g.find(x=>!used.includes(x))][1]+'".')};
-  // Leaving after a strike still counts, so backing out cannot erase strikes.
-  $('#back').onclick=()=>{if(miss&&!(cur.id in run.res)){if(!confirm('¿Dejar a este paciente? Ya tienes un error, así que recibirás 0 estrellas.'))return;award(0)}openRegion(region)}}
+  // Wrong tries are remembered, so leaving and coming back does not erase them.
+  $('#back').onclick=()=>openRegion(region)}
 function say(t,c){const m=$('#msg');m.textContent=t;m.className=c}
-function lock(on){panel.querySelectorAll('.tool').forEach(b=>b.disabled=on||used.includes(b.dataset.t));$('#hint').disabled=on||miss>1}
-function strike(t){miss++;strikes();if(miss>=3)takeOver(t);else say(t,'bad')}
+function lock(on){panel.querySelectorAll('.tool').forEach(b=>b.disabled=on||used.includes(b.dataset.t));$('#hint').disabled=on}
+function strike(t){miss++;strikes();say(t,'bad');if(!(cur.id in run.res)){run.miss[cur.id]=miss;store('bodyRescueRun',run)}}
 function start(t,v){const go=()=>{$('#mini').innerHTML='';stopMini=null;apply(t,v)};if(MINI[t]){lock(true);MINI[t](go)}else go()}
 function pick(t){const v=judge(cur,used,t);
   if(v==='used')return;
@@ -460,15 +567,12 @@ function pick(t){const v=judge(cur,used,t);
   start(t,v)}
 function award(n){if(cur.id in run.res)return;run.res[cur.id]=n;store('bodyRescueRun',run);score();saveTop()}
 function apply(t,v){used.push(t);const b=panel.querySelector(`[data-t="${t}"]`);if(b)b.classList.add('used');lock(false);mark();if(t==='pace')setHeart(cur.hr2);
-  if(v==='ok'){if(room==='rad')return start('find','done');say(cur.say[t]+' ¿Qué sigue?','good');return}
-  const n=3-miss,practice=cur.id in run.res;award(n);say(cur.say[t],'good');finish(`¡Paciente atendido! <span style="color:#8a6500">${stars(n)}</span>`,practice?'<p class="small">Ronda de práctica: tu puntaje no cambia.</p>':'')}
-function takeOver(t){if(stopMini)stopMini();stopMini=null;$('#mini').innerHTML='';award(0);mark(true);
-  say('¡Tercer error! '+t,'over');
-  finish('Tu residente a cargo toma el caso',`<p>«Yo me encargo. ¡Mira y aprende!» El paciente está bien, pero recibes 0 estrellas.</p><p><b>El orden correcto:</b> ${cur.steps.map(g=>g.map(x=>TOOLS[x][1]).join(' y ')).join(' → ')}</p>`)}
+  if(v==='ok'){if(cur.img)return start('find','done');say(cur.say[t]+' ¿Qué sigue?','good');return}
+  const n=earned(),practice=cur.id in run.res;award(n);say(cur.say[t],'good');finish(`¡Paciente atendido! <span style="color:#8a6500">${stars(n)}</span>`,practice?'<p class="small">Ronda de práctica: tu puntaje no cambia.</p>':'')}
 function finish(title,extra){const c=cur;setHeart(c.hr2||(c.id==='mi'?90:75));$('#tools').remove();
   const all=CASES.every(x=>x.id in run.res);
   panel.querySelector('.row').innerHTML='<button class="btn" id="next">'+(all?'Ver resultados':'Más pacientes')+'</button><button class="btn alt" id="again">Practicar otra vez</button>';
-  const w=document.createElement('div');w.innerHTML=`<h2 style="margin-top:14px">${title}</h2>${extra}<p><b>La ciencia:</b> ${c.why}</p>`;$('#mini').after(w);
+  const w=document.createElement('div');w.innerHTML=`<h2 style="margin-top:14px">${title}</h2>${extra}<p><b>La ciencia:</b> ${c.why}</p><p class="small"><b>Fuente (en inglés):</b> ${SRC[c.id].map(([t,b,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>, ${b}`).join('; ')}</p>`;$('#mini').after(w);
   $('#next').onclick=()=>{if(all||!CASES.some(x=>x.r===c.r&&!(x.id in run.res))){room='aid';home()}else openRegion(c.r)};
   $('#again').onclick=()=>openCase(c.id);$('#next').focus()}
 const MINI={
@@ -509,9 +613,9 @@ const MINI={
   const show=()=>s.innerHTML=`<rect width="320" height="120" fill="var(--op)"/><path d="M35 60H285" stroke="#a3262f" stroke-width="${8-i*.6}" stroke-linecap="round"/><polyline points="${P.slice(0,i).join(' ')}" fill="none" stroke="#176B91" stroke-width="4"/>`+P.map((p,k)=>`<circle class="dot${k===i?' glow':''}" data-k="${k}" cx="${p[0]}" cy="${p[1]}" r="${k===i?14:8}" fill="${k<i?'#176B91':k===i?'#D6A419':'#fff'}" stroke="#16323f" stroke-width="2"/>`).join('');
   const step=()=>{i++;show();if(i===10)go()};
   s.onclick=e=>{if(i<10&&e.target.dataset.k==i)step()};s.onkeydown=e=>{if(e.key===' '&&i<10){e.preventDefault();step()}};show();s.focus()},
- find(go){say('Lee la imagen: toca el cuadro donde algo se vea mal.','');
+ find(go){say(cur.q||'Lee la imagen: toca el cuadro donde algo se vea mal.','');
   $('#mini').innerHTML=`<svg class="op" id="act" viewBox="0 0 321 200"><rect width="321" height="200" fill="#080c0f"/>${SCANS[cur.img]}`+[0,1,2,3,4,5].map(z=>`<rect class="zone" data-z="${z}" tabindex="0" role="button" aria-label="${z<3?'Arriba':'Abajo'}, ${['izquierda','centro','derecha'][z%3]}" x="${z%3*107}" y="${z<3?0:100}" width="107" height="100"/>`).join('')+'</svg><p class="small">Es un dibujo sencillo, no una imagen médica real.</p>';
-  $('#mini').querySelectorAll('.zone').forEach(b=>{const f=()=>{if(+b.dataset.z===cur.zone)go();else if(!b.classList.contains('no')){b.classList.add('no');strike('Esa parte se ve normal. Compara el lado izquierdo con el derecho y busca algo que no encaje.')}};
+  $('#mini').querySelectorAll('.zone').forEach(b=>{const f=()=>{if(+b.dataset.z===cur.zone)go();else if(!b.classList.contains('no')){b.classList.add('no');strike(cur.m||'Esa parte se ve normal. Compara el lado izquierdo con el derecho y busca algo que no encaje.')}};
    b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
 };
 
@@ -531,7 +635,7 @@ if(still)setInterval(()=>{trace=trace.map(sample);draw()},2000);else requestAnim
 
 run=fetchLocal('bodyRescueRun');
 if(run&&(!run.name||!run.res))run=null;
-if(run){loadTops();home()}else askName();
+if(run){run=newRun(run);loadTops();home()}else askName();
 </script>
 </body>
 </html>

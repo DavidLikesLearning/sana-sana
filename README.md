@@ -1,6 +1,6 @@
 # Sana Sana
 
-A free browser game about first aid, surgery and medical scans, in English and Spanish. Help 39 patients by picking the right tools in the right order.
+A free browser game about first aid, surgery, medical scans and women's health, in English and Spanish. Help 48 patients by picking the right tools in the right order.
 
 **Play:** [English](https://davidlikeslearning.github.io/sana-sana/) · [Español](https://davidlikeslearning.github.io/sana-sana/es/)
 
@@ -11,6 +11,14 @@ The name comes from the rhyme said over children's scrapes: *"Sana, sana, colita
 Sana Sana is a game for learning and fun. It simplifies real medicine. It is not medical advice, first aid training or a substitute for a doctor. In a real emergency, call 911 or your local emergency number.
 
 **Aviso:** Sana Sana es un juego para aprender y divertirse. No es consejo médico ni un curso de primeros auxilios, y no sustituye a un médico. En una emergencia real, llama al 911 o al número de emergencias de tu país.
+
+## Scoring
+
+Each patient is worth 5 stars. Every wrong try or hint gets an ✕ and costs half a star. Helping a patient always earns at least half a star.
+
+## Medical sources
+
+Each case shows its source after it is solved. The cases were checked in December 2026 against free references: the [Merck Manual](https://www.merckmanuals.com/), [OpenStax](https://openstax.org/) textbooks and [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK430685/). The text is original, and these publishers do not endorse the game. No clinician has reviewed it.
 
 ## Run it yourself
 
